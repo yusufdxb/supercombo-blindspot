@@ -41,7 +41,7 @@ frame too (a documented, parity-verified approximation).
 Usage
 -----
     # CARLA must be running:
-    #   cd ~/Sim/CARLA_0.9.15 && ./CarlaUE4.sh -RenderOffScreen \\
+    #   cd ~/Projects/Sim/CARLA_0.9.15 && ./CarlaUE4.sh -RenderOffScreen \\
     #       -quality-level=Epic -carla-rpc-port=2000
     env -u PYTHONPATH .venv/bin/python -m src.scenario --dry-run
     env -u PYTHONPATH .venv/bin/python -m src.scenario --speed 8 --save-frames

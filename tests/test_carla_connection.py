@@ -4,7 +4,7 @@ and client + server versions match exactly. Run with:
     .venv/bin/python -m pytest tests/test_carla_connection.py -v
 
 Requires CARLA server running:
-    cd ~/Sim/CARLA_0.9.15 && ./CarlaUE4.sh -RenderOffScreen -quality-level=Epic -carla-rpc-port=2000
+    cd ~/Projects/Sim/CARLA_0.9.15 && ./CarlaUE4.sh -RenderOffScreen -quality-level=Epic -carla-rpc-port=2000
 """
 
 from __future__ import annotations
