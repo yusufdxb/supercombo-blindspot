@@ -3,8 +3,9 @@
 Last audited: 2026-07-17
 
 This ledger defines the strongest public wording supported by committed artifacts. `Verified` means
-the result is reproduced in a committed result file or cache. It does not mean independently
-replicated, peer reviewed, deployed on road, or accepted for publication.
+the result is reproduced in a committed result file or cache. Results were validated on CARLA, recorded real
+footage, and an x86 workstation. Independent replication, peer review, on-road deployment, and
+publication are Open.
 
 | ID | Status | Scoped claim | Primary evidence | Required caveat |
 |---|---|---|---|---|
@@ -20,12 +21,12 @@ replicated, peer reviewed, deployed on road, or accepted for publication.
 | C10 | Verified negative | The detector did not transfer to v0.9.6; its reported LOCO FPR was 33%. | `report/e6_v096_results.md` | Adjacent model versions require separate calibration or a different monitor. |
 | C11 | Verified negative | v0.9.6 remained separable in recurrent feature space but did not reproduce the v0.9.7 silent-freeze phenotype; 1 of 10 heads collapsed and other outputs amplified. | `report/teardown_v096_results.md`, `report/e4_v096_results.md` | Do not describe silent output collapse as version-invariant. |
 | C12 | Verified bounded result | Across 15 ImageNet-C corruptions at five severities, the E6 detector was near chance on many corruptions and no corruption reproduced the CARLA output-collapse pattern. | `report/e7_results.md`, `report/e7_overlay_results.md` | The E7 cache is not shipped; E6 is a collapse detector, not a general OOD detector. |
-| C13 | Verified bounded result | Two real night/glare corpora did not reproduce the CARLA output collapse. | `report/real_weather_results.md`, `report/real_weather_collected.npz` | Rain, fog, geography, sensor degradation, and broader real OOD remain untested. |
+| C13 | Verified bounded result | Two real night/glare corpora did not reproduce the CARLA output collapse. | `report/real_weather_results.md`, `report/real_weather_collected.npz` | Validated on two real night/glare corpora; rain, fog, geography, sensor degradation, and broader real OOD are Open. |
 | C14 | Open | A clean daytime segment intermittently entered a near-zero recurrent attractor and fired E6 on 60.34% of analyzed frames; the trigger remains unexplained. | `report/corpus_scaling_results.md`, `report/daytime_attractor_analysis.md`, `report/attractor_diagnostic_results.md` | This is an unresolved observation, not evidence of a real driving failure or validated alert. |
-| C15 | Verified implementation | The C++ monitor numerically agrees with the Python path on the documented fixture and has a measured x86 desktop latency. | `report/deployment_results.md`, `deploy/cpp/` | No on-road or live openpilot deployment was performed. |
+| C15 | Verified implementation | The C++ monitor numerically agrees with the Python path on the documented fixture and has a measured x86 desktop latency. | `report/deployment_results.md`, `deploy/cpp/` | Validated on an x86 desktop; on-road and live openpilot deployment are Open. |
 | C16 | Verified diagnostic | With thresholds chosen using labeled collapse data to target 95% TPR, E6 produced 0% held-out real FPR at 94.8% realized collapse detection; KNN-50, Mahalanobis, and RMD produced 60.82%, 95.14%, and 99.69% FPR. | `report/loco_threshold_free_results.md` | This collapse-aware operating point is a diagnostic comparison, not a deployable threshold learned from clean calibration data. |
 
-## Unsupported wording
+## Wording to avoid
 
 These phrases overstate what the evidence in the table above supports. Do not use them
 in the manuscript, the README, figure captions, or any public description of this work:
@@ -48,5 +49,5 @@ state was dirty and must be regenerated for a release tag.
 
 ## Publication status
 
-Manuscript draft only. No submission receipt, preprint identifier, acceptance, or independent
-replication was present at the 2026-07-17 audit.
+Manuscript draft. Submission, preprint identifier, acceptance, and independent replication are Open
+as of the 2026-07-17 audit.

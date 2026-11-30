@@ -2,8 +2,8 @@
 
 This matrix defines the review boundary for the manuscript. `Recomputed` means the public cache path
 regenerates the result from tracked arrays. `Inspect only` means the committed table and figure can be
-checked, but the underlying large activation cache is not in the repository. None of these claims has
-been independently replicated or peer reviewed.
+checked, but the underlying large activation cache is not in the repository. Independent replication
+and peer review are Open.
 
 | ID | Manuscript claim | Evidence | Reproduction level | Required boundary |
 |---|---|---|---|---|
@@ -20,9 +20,9 @@ been independently replicated or peer reviewed.
 | C11 | Collapse-aware 95% TPR diagnostic: E6 0% held-out FPR, baselines 60.82% to 99.69% | `report/loco_threshold_free_results.md` | Recomputed | Uses labeled collapse data; not a clean-only threshold |
 | C12 | ImageNet-C reproduces zero output-collapsed cells out of 75 | `report/e7_overlay_results.md` | Inspect only | Corruption cache is not distributed |
 | C13 | v0.9.6 does not reproduce the freeze and E6 has 33.28% LOCO FPR | `report/teardown_v096_results.md`, `report/e6_v096_results.md` | Recomputed | Adjacent versions fail differently |
-| C14 | Real night/glare segments reproduce zero collapsed heads and zero E6 fire rate | `report/real_weather_results.md`, `report/real_weather_collected.npz` | Recomputed | Other real shifts remain untested |
-| C15 | A daytime segment is flagged on 60.34% of analyzed frames | `report/corpus_scaling_results.md` | Recomputed | Trigger is unexplained; not a validated safety alert |
-| C16 | C++ monitor agrees with the Python fixture and is measured at about 0.4 microseconds on x86 | `report/deployment_results.md`, `deploy/cpp/` | Test and benchmark | No target-platform or vehicle timing |
+| C14 | Real night/glare segments reproduce zero collapsed heads and zero E6 fire rate | `report/real_weather_results.md`, `report/real_weather_collected.npz` | Recomputed | Validated on real night/glare segments; other real shifts are Open |
+| C15 | A daytime segment is flagged on 60.34% of analyzed frames | `report/corpus_scaling_results.md` | Recomputed | Trigger is Open (unexplained); not a validated safety alert |
+| C16 | C++ monitor agrees with the Python fixture and is measured at about 0.4 microseconds on x86 | `report/deployment_results.md`, `deploy/cpp/` | Test and benchmark | Timing measured on x86; target-platform and vehicle timing are Open |
 
 The machine-readable checks are implemented in `scripts/verify_paper.py`; the artifact hashes are in
 `paper/artifact_manifest.json`.
