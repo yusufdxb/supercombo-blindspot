@@ -44,7 +44,7 @@ g++ -std=c++17 -O2 -Wall -Wextra -pedantic -o e6_bench bench_main.cpp
 
 === Latency microbenchmark (W=30, D=512, N=150000) ===
   Platform: x86 desktop CPU
-  NOTE: these numbers were measured on an x86 desktop CPU.
+  NOTE: these numbers were measured on an x86 desktop CPU and apply to that platform.
         Jetson Orin NX 16 GB timing is on the Roadmap.
 
   Mean   latency per frame:    0.405 us
@@ -164,5 +164,5 @@ absent in CI (unchanged from before this task).  The 3 new tests in
 **Deployability verdict:** The C++ E6 monitor is correct (bit-faithful
 to the Python reference within floating-point rounding), portable (C++17 STL
 only), and confirmed negligible on x86.  It is ready to embed in a C++ ROS2
-node or modeld consumer.  Real-time suitability is validated on x86; Jetson Orin NX 16 GB
+node or modeld consumer.  Latency is measured as negligible on x86; Jetson Orin NX 16 GB
 on-device latency is on the Roadmap.

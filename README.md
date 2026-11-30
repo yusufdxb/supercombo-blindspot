@@ -1,6 +1,6 @@
 # supercombo-blindspot
 
-**In CARLA-rendered scenes, openpilot's production `supercombo` model does not signal when it is blind: its outputs and uncertainty heads stay silent.**
+**In CARLA-rendered scenes, openpilot v0.9.7's production `supercombo` model does not signal when it is blind: its uncertainty heads stay below their real-data p95.**
 
 [![CI](https://github.com/yusufdxb/supercombo-blindspot/actions/workflows/ci.yml/badge.svg)](https://github.com/yusufdxb/supercombo-blindspot/actions/workflows/ci.yml)
 &nbsp;[![openpilot](https://img.shields.io/badge/openpilot-v0.9.7%20%2F%20v0.9.6-1f6feb)](https://github.com/commaai/openpilot)
@@ -85,7 +85,7 @@ Each claim, its evidence and where it was measured. Claim boundaries are registe
 | Replication on v0.9.6 | Exported uncertainty is likewise blind to the shift while the internal feature space stays highly discriminative (d'=6.8, 100% in-sample centroid-direction accuracy) | openpilot v0.9.6, CARLA vs real |
 | Pixel-statistic and warp controls (E9, E9b) | Matching CARLA's low-level pixel statistics (moment / marginal-histogram / low-frequency Fourier) does not lift the recurrent freeze, though output quiescence partly recovers (readouts below 1% fall 8/10 to 1-3/10). The zero-calibration warp applied to real footage does not collapse it (0/10 readouts below either threshold, though 89.4% separable); CARLA still freezes under the identical warp. Neither is sufficient to explain the freeze | openpilot v0.9.7, real footage and CARLA |
 | v0.9.6 failure mode | 1/10 heads collapse (vs 8/10 on v0.9.7); the model fails by chaotic amplification. The E6 monitor shows 33% LOCO FPR vs 2.4% on v0.9.7 | openpilot v0.9.6, CARLA |
-| E6 monitor | The rolling recurrent-spread detector detects collapse; E7 shows photometric corruptions evade it (mean AUROC 0.52-0.74) | v0.9.7, real corpora and ImageNet-C |
+| E6 monitor | The rolling recurrent-spread detector is a collapse detector; E7 shows photometric corruptions evade it (mean AUROC 0.52-0.74) | v0.9.7, real corpora and ImageNet-C |
 | E6 calibration scaling | Expanding clean-real calibration from N=2 to N=4 moved the LOCO mean FPR from 1.03% to 2.41% (95% CI [0%, 5.17%], 6.90% maximum on the ram fold) | Four real corpora, leave-one-corpus-out |
 
 ## Significance
