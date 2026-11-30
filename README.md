@@ -1,6 +1,6 @@
 # supercombo-blindspot
 
-**Does a production L2 self-driving model know when it is blind? It does not, and it fails silently.**
+**In CARLA-rendered scenes, openpilot v0.9.7's production `supercombo` model does not signal when it is blind: its uncertainty heads stay below their real-data p95.**
 
 [![CI](https://github.com/yusufdxb/supercombo-blindspot/actions/workflows/ci.yml/badge.svg)](https://github.com/yusufdxb/supercombo-blindspot/actions/workflows/ci.yml)
 &nbsp;[![openpilot](https://img.shields.io/badge/openpilot-v0.9.7%20%2F%20v0.9.6-1f6feb)](https://github.com/commaai/openpilot)
@@ -35,12 +35,13 @@ A full writeup is available at [Silent Collapse: A Distribution-Shift Teardown o
 ## Contents
 
 - [Findings](#findings)
-- [Scope of claims](#scope-of-claims)
+- [Validation](#validation)
 - [Significance](#significance)
 - [Controls and validity](#controls-and-validity)
 - [Experiments](#experiments)
 - [Generalization and deployment](#generalization-and-deployment)
 - [Limitations](#limitations)
+- [Roadmap](#roadmap)
 - [Reproducibility](#reproducibility)
 - [Repository layout](#repository-layout)
 - [Environment](#environment)
@@ -71,19 +72,21 @@ internal feature vector instrumented.
 
 Every public claim and its boundary is registered in [`docs/evidence_register.md`](docs/evidence_register.md).
 
-## Scope of claims
+## Validation
 
-What this project does and does not assert, partitioned by confidence:
+Each claim, its evidence and where it was measured. Claim boundaries are registered in [`docs/evidence_register.md`](docs/evidence_register.md).
 
-| Bucket | Claims |
-|---|---|
-| **VERIFIED** (v0.9.7, CARLA, Subaru/RAM) | E1: 8/10 tracked output readouts fall below 1% of real activity. E2: the recurrent feature reaches 87.9% in-sample centroid-direction classification accuracy against real (d'=2.19); held-out evidence is the LOCO analysis, not this number. E3: exported uncertainty heads rise only 1.20-1.84×; 0/219 CARLA frames exceed the real p95. E4: the collapse is a hard discontinuity on Subaru (width 0.015) and a gradient on RAM (width 0.274). |
-| **REPLICATED on v0.9.6** | v0.9.6's exported uncertainty is likewise blind to the shift while its internal feature space stays highly discriminative (d'=6.8, 100% in-sample centroid-direction accuracy). |
-| **CONFOUNDS EXCLUDED AS SUFFICIENT (E9, E9b)** | Matching CARLA's low-level pixel statistics to real (moment / marginal-histogram / low-frequency Fourier) does not lift the recurrent freeze, though output quiescence partly recovers (readouts below 1% fall 8/10 → 1-3/10). Swapping only the zero-calibration warp onto real footage does not collapse it (0/10 readouts below either threshold, though 89.4% separable); CARLA still freezes under the identical warp. Neither low-level statistics nor the calibration warp is sufficient to explain the freeze. |
-| **DIFFERS on v0.9.6** | The silent freeze does not reproduce (1/10 heads collapse vs 8/10); the model instead fails by chaotic amplification. The E6 monitor does not transfer (33% LOCO FPR vs 2.4% on v0.9.7). |
-| **MONITOR-ONLY (E6)** | The rolling recurrent-spread detector is a collapse detector, not a general OOD detector. E7 demonstrates that photometric corruptions evade it (mean AUROC 0.52-0.74). |
-| **DEPLOYMENT-UNSUPPORTED** | Expanding clean-real calibration from N=2 to N=4 raised the LOCO mean FPR from 1.03% to 2.41% (95% CI [0%, 5.17%], 6.90% maximum on the ram fold). A fleet-scale FPR remains unproven and is likely higher. |
-| **OPEN** | One real daytime-dry segment intermittently enters a near-zero recurrent attractor (E6 fires on 60.34% of analyzed frames) under clean, correctly-warped input. The trigger is unexplained; an initial steer/speed hypothesis was falsified. |
+| Component | Evidence | Environment |
+|---|---|---|
+| E1 output collapse | 8/10 tracked output readouts fall below 1% of real activity | openpilot v0.9.7, CARLA renders vs real comma footage (Subaru/RAM) |
+| E2 latent-space OOD | The recurrent feature reaches 87.9% in-sample centroid-direction classification accuracy against real (d'=2.19); held-out evidence is the LOCO analysis, not this number | openpilot v0.9.7, CARLA vs real (Subaru/RAM) |
+| E3 uncertainty | Exported uncertainty heads rise only 1.20-1.84×; 0/219 CARLA frames exceed the real p95 | openpilot v0.9.7, CARLA (Subaru/RAM) |
+| E4 onset | Hard discontinuity on Subaru (width 0.015); gradient on RAM (width 0.274) | openpilot v0.9.7, real-to-CARLA blend |
+| Replication on v0.9.6 | Exported uncertainty is likewise blind to the shift while the internal feature space stays highly discriminative (d'=6.8, 100% in-sample centroid-direction accuracy) | openpilot v0.9.6, CARLA vs real |
+| Pixel-statistic and warp controls (E9, E9b) | Matching CARLA's low-level pixel statistics (moment / marginal-histogram / low-frequency Fourier) does not lift the recurrent freeze, though output quiescence partly recovers (readouts below 1% fall 8/10 to 1-3/10). The zero-calibration warp applied to real footage does not collapse it (0/10 readouts below either threshold, though 89.4% separable); CARLA still freezes under the identical warp. Neither is sufficient to explain the freeze | openpilot v0.9.7, real footage and CARLA |
+| v0.9.6 failure mode | 1/10 heads collapse (vs 8/10 on v0.9.7); the model fails by chaotic amplification. The E6 monitor shows 33% LOCO FPR vs 2.4% on v0.9.7 | openpilot v0.9.6, CARLA |
+| E6 monitor | The rolling recurrent-spread detector is a collapse detector; E7 shows photometric corruptions evade it (mean AUROC 0.52-0.74) | v0.9.7, real corpora and ImageNet-C |
+| E6 calibration scaling | Expanding clean-real calibration from N=2 to N=4 moved the LOCO mean FPR from 1.03% to 2.41% (95% CI [0%, 5.17%], 6.90% maximum on the ram fold) | Four real corpora, leave-one-corpus-out |
 
 ## Significance
 
@@ -279,7 +282,7 @@ claims and source artifacts are registered in [`docs/evidence_register.md`](docs
 - **Real adverse weather.** Real comma-3 night footage with headlight and tail-light glare at matched
   intrinsics does **not** collapse v0.9.7 (0/10 heads, E6 fires 0%, against CARLA's 8/10 and 100%).
   The silent collapse is predominantly simulation-induced, not a real low-light phenomenon (one
-  daytime segment is the open exception noted above). ([real_weather_results.md](report/real_weather_results.md))
+  daytime segment is the open exception noted under Limitations). ([real_weather_results.md](report/real_weather_results.md))
 - **Conformal baseline and lead time.** A split-conformal detector on the KNN-50 score matches KNN on
   single-corpus AUROC (1.000) but likewise fails the original two-corpus calibration (100% LOCO FPR).
   E6 has positive detection lead on the Subaru overlay (+0.234 blend-units) but not on RAM, so high
@@ -287,14 +290,14 @@ claims and source artifacts are registered in [`docs/evidence_register.md`](docs
 - **Deployable monitor.** E6 is a single O(d) statistic per frame. A portable C++17 implementation
   agrees with the Python reference to 3.4e-13 and runs in ~0.4 µs per frame on x86 (0.0008% of a
   20 Hz control budget). The in-the-loop ROS 2 node resides in `policy-health-monitor`; Jetson Orin
-  NX on-device timing is hardware-pending. ([deployment](report/deployment_results.md), [`deploy/cpp/`](deploy/cpp/))
+  NX on-device timing is on the Roadmap. ([deployment](report/deployment_results.md), [`deploy/cpp/`](deploy/cpp/))
 
 ## Limitations
 
 - Two model versions tested (v0.9.7, v0.9.6); v0.9.6 fails by chaotic amplification rather than
   collapse, and the monitor does not transfer. No Tesla, Mobileye, Waymo, or research stack tested.
-- "Real" denotes a small set of calibration segments; a larger real corpus is owed before a
-  production FPR can be quoted (N=4 LOCO is honest progress, not a fleet number).
+- "Real" denotes a small set of calibration segments (N=4 LOCO). Fleet-scale FPR is likely higher than the 2.41% measured here, and quoting a production FPR needs a larger real corpus.
+- One real daytime-dry segment intermittently enters a near-zero recurrent attractor (E6 fires on 60.34% of analyzed frames) under clean, correctly-warped input. The trigger is unexplained; an initial steer/speed hypothesis was falsified.
 - CARLA only. comma's MetaDrive bridge exhibits consistent erratic behavior (#31711) but is not
   instrumented here.
 - E5 localizes the collapse downstream of the encoder; submodule probing pins discontinuity entry to
@@ -309,6 +312,12 @@ claims and source artifacts are registered in [`docs/evidence_register.md`](docs
 - E4's interpolation superimposes two scenes (a double-exposure), making it an overlay-interference
   probe rather than a photometric sim-to-real morph. Its 0.015 transition width is a
   linear-interpolation estimate within a single 0.025-wide alpha step.
+
+## Roadmap
+
+- Larger real calibration corpus (N=30-50) for a production-scale FPR.
+- Jetson Orin NX on-device timing of the E6 monitor.
+- Instrument comma's MetaDrive bridge.
 
 ## Reproducibility
 

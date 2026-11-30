@@ -16,11 +16,11 @@ threading, unnormalized YUV input, and `nav_features`/`nav_instructions` fed as 
 
 - Source: **CI TEST_ROUTE seg-6** `data/ci_v096_source/{fcamera.hevc, rlog.bz2}`
   (dongle `2f4452b03ccb98f0`, route `2022-12-03--13-45-30`, seg 6; comma 3 narrow road cam).
-  The v0.9.6 reference is matched to THIS route, **not** to the Subaru v0.9.7 route.
+  The v0.9.6 reference is matched to this route, and differs from the Subaru v0.9.7 route.
 - Reference: comma's v0.9.6 model_replay trace `data/ci_v096_ref/model_ref.bz2`
   (600 modelV2 frames, frameId 1..600, all with `acceleration.x` length >= 33).
 - liveCalibration (seg-6 source rlog): `rpyCalib = [+0.00106, +0.08525, -0.01673] rad`.
-- **frameId mapping (structural, NOT tuned):** comma's `model_replay` re-bases `modelV2.frameId`
+- **frameId mapping (structural, not tuned):** comma's `model_replay` re-bases `modelV2.frameId`
   to a 1-based sequential index over the camera frames it processes. Verified on the Subaru
   v0.9.7 route (source roadCameraState frameIds 3603..4802, regen modelV2 1..1199 -> hevc index
   K maps to reference frameId K). Applying the identical positional rule here: seg-6 source
@@ -70,7 +70,7 @@ threading, unnormalized YUV input, and `nav_features`/`nav_instructions` fed as 
 - `features_buffer` stays (1,99,512); `desire` stays (1,100,8); `prev_desired_curv` stays (1,100,1).
 - Output stays (1,6504); `output_slices` is byte-identical to v0.9.7 (15 slices summing to 6504,
   `hidden_state == slice(5992, None)`).
-- The harness feeds the nav inputs ONLY when the loaded session exposes them, so the v0.9.7
+- The harness feeds the nav inputs only when the loaded session exposes them, so the v0.9.7
   path runs unchanged.
 
 ## Reproduce
