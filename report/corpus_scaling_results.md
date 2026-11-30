@@ -18,7 +18,7 @@ Before/after: the original N=2 estimate (subaru+ram only) gave LOCO mean 1.03% /
 
 ## Real near-collapse (held out of calibration)
 
-These are real recordings on which the monitor fires; they are NOT clean calibration data and are excluded from the LOCO set above. Scored at the all-clean threshold 0.087077:
+These are real recordings on which the monitor fires; they are not clean calibration data and are excluded from the LOCO set above. Scored at the all-clean threshold 0.087077:
 
 | segment | fraction flagged |
 |---|---|
@@ -26,4 +26,4 @@ These are real recordings on which the monitor fires; they are NOT clean calibra
 
 ## Scope
 
-N=4 clean real corpora is an honest lift from the prior N=2 but is not yet fleet-scale. The pipeline consumes any cached real hidden_state, so reaching N=30-50 is a matter of fetching + running additional public comma segments (scripts/fetch_upgrade_data.py pattern + GPU --collect); the segment-level bootstrap and LOCO machinery here are unchanged by adding corpora.
+N=4 clean real corpora is a lift from the prior N=2; fleet-scale calibration needs more corpora. The pipeline consumes any cached real hidden_state, so reaching N=30-50 is a matter of fetching + running additional public comma segments (scripts/fetch_upgrade_data.py pattern + GPU --collect); the segment-level bootstrap and LOCO machinery here are unchanged by adding corpora.

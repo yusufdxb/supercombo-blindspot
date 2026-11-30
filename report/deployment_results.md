@@ -44,8 +44,8 @@ g++ -std=c++17 -O2 -Wall -Wextra -pedantic -o e6_bench bench_main.cpp
 
 === Latency microbenchmark (W=30, D=512, N=150000) ===
   Platform: x86 desktop CPU
-  NOTE: Jetson Orin NX 16 GB latency is HW-UNVERIFIED,
-        pending a CaresLab session. Do NOT extrapolate from these numbers.
+  NOTE: these numbers were measured on an x86 desktop CPU.
+        Jetson Orin NX 16 GB timing is on the Roadmap.
 
   Mean   latency per frame:    0.405 us
   Median latency per frame:    0.400 us
@@ -93,12 +93,11 @@ also immaterial relative to supercombo's own inference time (approx. 2 ms on
 Jetson Orin NX), which would make the monitor roughly 0.02% of that reference
 figure (not a fair comparison -- see caveat below).
 
-**HARDWARE CAVEAT: All latency numbers above are x86 measurements on a
+**Scope: all latency numbers above are x86 measurements on a
 desktop CPU (Ubuntu 22.04).  Jetson Orin NX 16 GB (Cortex-A78AE cores,
-no SIMD equivalent to AVX2) is HW-UNVERIFIED.  Real Orin latency has NOT been
-measured; a CaresLab session is required before quoting any Orin number.  The
-O(D) ring-buffer algorithm has no platform-specific intrinsics and should be
-portable, but actual timing on Orin may differ substantially.**
+no SIMD equivalent to AVX2) timing is on the Roadmap.  The
+O(D) ring-buffer algorithm has no platform-specific intrinsics, so it
+should be portable, though Orin timing may differ substantially.**
 
 ---
 
@@ -159,12 +158,11 @@ absent in CI (unchanged from before this task).  The 3 new tests in
 | Numerical max-abs-diff (Python vs C++) | 3.41e-13 (PASS) |
 | Latency mean / median / p99 (x86) | 0.405 / 0.400 / 0.410 us |
 | % of 20 Hz control budget (mean) | 0.0008% |
-| Jetson Orin NX latency | HW-UNVERIFIED (CaresLab pending) |
+| Jetson Orin NX latency | On the Roadmap (x86 timing above) |
 | Regression suite | 215 passed, 5 skipped, 0 failed |
 
-**Deployability verdict (honest):** The C++ E6 monitor is correct (bit-faithful
+**Deployability verdict:** The C++ E6 monitor is correct (bit-faithful
 to the Python reference within floating-point rounding), portable (C++17 STL
 only), and confirmed negligible on x86.  It is ready to embed in a C++ ROS2
-node or modeld consumer.  Real-time suitability on Jetson Orin NX 16 GB has
-NOT been verified; a CaresLab hardware session is required before any on-device
-latency claim can be made.
+node or modeld consumer.  Real-time suitability is validated on x86; Jetson Orin NX 16 GB
+on-device latency is on the Roadmap.

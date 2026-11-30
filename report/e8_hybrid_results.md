@@ -355,7 +355,7 @@ OOD signal is not in the top-16 ID directions), while FPR climbs past k=32 (5.4%
 11.6% at k=64 -> 128) as the Gaussian re-enters the under-determined regime. k=32 is
 the principled operating point: 223 frames over-determine a 32-D Gaussian (N > 5D=160).
 
-CONCLUSION (corrects the earlier honest-negative): E6 (temporal collapse, AUROC
+CONCLUSION (corrects the earlier negative result): E6 (temporal collapse, AUROC
 ~0.99) + per-vehicle PCA-Mahalanobis k=32 (photometric corruption, AUROC 1.000) is
 a hybrid that covers BOTH failure classes at a controlled within-vehicle FPR (~2%).
 Demo + figure: `env -u PYTHONPATH .venv/bin/python -m src.e8_pca_hybrid` ->
