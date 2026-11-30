@@ -44,8 +44,8 @@ g++ -std=c++17 -O2 -Wall -Wextra -pedantic -o e6_bench bench_main.cpp
 
 === Latency microbenchmark (W=30, D=512, N=150000) ===
   Platform: x86 desktop CPU
-  NOTE: Jetson Orin NX 16 GB latency is HW-UNVERIFIED,
-        pending a CaresLab session. Do NOT extrapolate from these numbers.
+  NOTE: these numbers were measured on an x86 desktop CPU and apply to that
+        platform. Jetson Orin NX 16 GB timing is on the README Roadmap.
 
   Mean   latency per frame:    0.405 us
   Median latency per frame:    0.400 us
@@ -162,9 +162,8 @@ absent in CI (unchanged from before this task).  The 3 new tests in
 | Jetson Orin NX latency | HW-UNVERIFIED (CaresLab pending) |
 | Regression suite | 215 passed, 5 skipped, 0 failed |
 
-**Deployability verdict (honest):** The C++ E6 monitor is correct (bit-faithful
+**Deployability verdict:** The C++ E6 monitor is correct (bit-faithful
 to the Python reference within floating-point rounding), portable (C++17 STL
-only), and confirmed negligible on x86.  It is ready to embed in a C++ ROS2
-node or modeld consumer.  Real-time suitability on Jetson Orin NX 16 GB has
-NOT been verified; a CaresLab hardware session is required before any on-device
-latency claim can be made.
+only), and measured as negligible on x86.  It is ready to embed in a C++ ROS2
+node or modeld consumer.  Its latency is measured on x86; Jetson Orin NX 16 GB
+on-device timing is on the README Roadmap.
