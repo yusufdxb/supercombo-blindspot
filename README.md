@@ -16,7 +16,9 @@ A teardown of `supercombo`, the neural network that drives [openpilot](https://g
 
 ## Headline result
 
-**Catches a production driving model's silent collapse on CARLA-rendered input, at a 2.41% false-alarm rate on real driving.**<br><sub>A threshold on the rolling spread of openpilot v0.9.7's recurrent state fires on more than half of real-to-CARLA blended frames at blend 0.55, ahead of the output collapse near 0.78. 2.41% is the mean held-out false-positive rate over four real driving corpora, leave-one-corpus-out (95% CI 0 to 5.17%, worst fold 6.90%).</sub>
+**Catches a production driving model's silent collapse on CARLA-rendered input, at a 2.41% false-alarm rate on real driving.**
+
+2.41% is the mean held-out false-positive rate over four real driving corpora, leave-one-corpus-out (95% CI 0 to 5.17%, worst fold 6.90%).
 
 ## What it does
 
