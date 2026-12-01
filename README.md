@@ -8,7 +8,7 @@ A teardown of `supercombo`, the neural network that drives [openpilot](https://g
 
 <p align="center">
   <a href="https://youtu.be/tnM18XGbNMY">
-    <img src="https://img.youtube.com/vi/tnM18XGbNMY/maxresdefault.jpg" width="42%" alt="Watch the demo: openpilot supercombo going blind in real time">
+    <img src="https://img.youtube.com/vi/tnM18XGbNMY/maxresdefault.jpg" width="38%" alt="Watch the demo: openpilot supercombo going blind in real time">
   </a>
   <br>
   <em>Watch the real model go blind (60 s). Real night and glare do not collapse it; the failure is sim-specific.</em>
