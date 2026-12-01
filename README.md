@@ -11,7 +11,7 @@ A teardown of `supercombo`, the neural network that drives [openpilot](https://g
     <img src="https://img.youtube.com/vi/tnM18XGbNMY/maxresdefault.jpg" width="38%" alt="Watch the demo: openpilot supercombo going blind in real time">
   </a>
   <br>
-  <em>Watch the real model go blind (60 s). Real night and glare do not collapse it; the failure is sim-specific.</em>
+  <em>Watch the real model go blind as its input is blended toward the simulator (60 s). Real night and glare do not collapse it; the failure is sim-specific.</em>
 </p>
 
 ## Headline result
@@ -23,19 +23,19 @@ A teardown of `supercombo`, the neural network that drives [openpilot](https://g
 ## What it does
 
 - Reimplements openpilot v0.9.7 `supercombo` inference, parity-checked against comma's reference output.
-- Compares real comma footage with CARLA renders, instrumenting every output and the internal state.
+- Compares real comma footage with CARLA renders, instrumenting every output.
 - Monitors the rolling spread of the 512-D recurrent state as an external collapse detector.
-- Repeats the study on openpilot v0.9.6, real night footage and ImageNet-C corruptions to bound the claim.
+- Repeats the study on v0.9.6, real night footage and ImageNet-C corruptions.
 
 ## Results
 
 | Measure | Value |
 |---|---|
-| Output readouts collapsing below 1% of real activity | 8 of 10 |
+| Output readouts collapsing below 1% of real activity (CARLA) | 8/10 |
 | Recurrent-state spread vs real (CARLA) | 0.00001x |
-| CARLA frames above real-driving uncertainty p95 | 0 of 219 |
-| Collapse onset (blend, transition width) | 0.78, 0.015 |
-| Monitor fires on more than half of blended frames | blend 0.55 |
+| CARLA frames above real-driving uncertainty p95 | 0/219 |
+| Collapse onset blend and transition width (one source vehicle) | 0.78, 0.015 |
+| Blend where monitor fires on >50% of frames (one source vehicle) | 0.55 |
 | Monitor false-positive rate on v0.9.6 | 33% |
 
 ## Quick start
@@ -73,8 +73,8 @@ No model, CARLA or GPU is needed. The full end-to-end run is in [docs/DEVELOPMEN
 
 - The monitor is a collapse detector, not a general out-of-distribution detector: it largely misses photometric corruptions (15 ImageNet-C types, mean AUROC 0.52 to 0.74).
 - On openpilot v0.9.6 the failure is chaotic amplification rather than collapse, and the monitor's false-positive rate is 33%. Only two model versions were tested, and only against CARLA.
-- "Real" is four calibration corpora, so fleet-scale false alarms are likely higher than 2.41%. One real daytime segment intermittently trips the monitor for an unexplained reason.
-- Early warning depends on the real-driving source: on a second vehicle the monitor fires later (blend 0.85) and gives no lead. Jetson Orin NX on-device timing has not been measured.
+- "Real" is four calibration corpora, so fleet-scale false alarms are likely higher than 2.41%. One real daytime segment outside the four corpora trips the monitor on 60% of its frames, for an unexplained reason.
+- Early warning depends on the real-driving source: on a second vehicle (RAM) the collapse arrives gradually (width 0.274) and the monitor fires later (blend 0.85), giving no lead. Jetson Orin NX on-device timing has not been measured (see the [roadmap](docs/DEVELOPMENT.md#roadmap)).
 - The blend is a double exposure of two scenes, and the 0.015 transition width is an estimate within a single blend step.
 
 ## Documentation

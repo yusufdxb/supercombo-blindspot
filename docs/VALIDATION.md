@@ -1,6 +1,6 @@
 # Validation
 
-Evidence per claim, and the full list of limitations. Claim boundaries are registered in [`evidence_register.md`](evidence_register.md).
+Evidence per claim, and the full list of limitations.
 
 ## Evidence per claim
 

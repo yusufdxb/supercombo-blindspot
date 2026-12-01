@@ -78,7 +78,7 @@ python -m src.conformal_results && python -m src.lead_time          # conformal 
 | `src/scout_phantom.py` | phantom-brake scout for real comma drives |
 | `report/teardown_collected.npz` | cached per-frame model outputs (E1/E2/E3 re-derive from this) |
 | `report/figures/`, `report/*.md` | figures and per-experiment result tables |
-| `evidence_register.md` | scoped public claims, evidence sources, and unsupported wording |
+| `docs/evidence_register.md` | scoped public claims, evidence sources, and unsupported wording |
 | `deploy/cpp/` | portable C++17 E6 monitor + latency microbenchmark |
 | `references/openpilot-v0.9.7/` | vendored openpilot v0.9.7 source (parity reference) |
 | `paper/manuscript.md` | manuscript source; not submitted |

@@ -1,5 +1,25 @@
 # Results
 
+## Overview
+
+**In CARLA-rendered scenes, openpilot v0.9.7's production `supercombo` model does not signal when it is blind: its uncertainty heads stay below their real-data p95.**
+
+`supercombo` is the end-to-end neural network that drives [openpilot](https://github.com/commaai/openpilot),
+the L2 driver-assistance system deployed on comma hardware on public roads. This project instruments
+openpilot's shipped `supercombo` model and resolves a single safety question:
+
+> Presented with input drawn from outside its training distribution, does the model fail conspicuously or silently?
+
+**Measured at the model's own output channels, the answer is: silently.** On
+CARLA-rendered driving scenes, openpilot v0.9.7's outputs go near-constant
+across 8 of its 10 tracked output readouts, its internal recurrent state contracts to a single point, and its
+exported predictive-uncertainty heads rise so little that they never depart the model's nominal
+real-driving range. No quantity the model emits would signal to a downstream monitor that it has
+ceased to perceive. An internal recurrent signal *does* encode the failure and is recoverable (E6),
+but the model never exposes it.
+
+Demo video (60 s): [watch on YouTube](https://youtu.be/tnM18XGbNMY). The dashcam image is shifted toward simulator while the predicted path collapses and the model's confidence barely reacts. Real night and glare do not collapse it; the failure is sim-specific.
+
 Detailed findings and per-experiment write-ups, moved from the front page README. Per-experiment tables are in `report/`.
 
 ## Findings
@@ -230,5 +250,5 @@ claims and source artifacts are registered in [`evidence_register.md`](evidence_
 - **Deployable monitor.** E6 is a single O(d) statistic per frame. A portable C++17 implementation
   agrees with the Python reference to 3.4e-13 and runs in ~0.4 µs per frame on x86 (0.0008% of a
   20 Hz control budget). The in-the-loop ROS 2 node resides in `policy-health-monitor`; Jetson Orin
-  NX on-device timing is on the Roadmap. ([deployment](../report/deployment_results.md), [`deploy/cpp/`](../deploy/cpp/))
+  NX on-device timing is on the [Roadmap](DEVELOPMENT.md#roadmap). ([deployment](../report/deployment_results.md), [`deploy/cpp/`](../deploy/cpp/))
 
