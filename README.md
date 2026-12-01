@@ -4,7 +4,7 @@
 &nbsp;[![openpilot](https://img.shields.io/badge/openpilot-v0.9.7%20%2F%20v0.9.6-1f6feb)](https://github.com/commaai/openpilot)
 &nbsp;[![reproducible](https://img.shields.io/badge/reproducible-from%20cache-2da44e)](docs/DEVELOPMENT.md#reproducibility)
 
-A teardown of `supercombo`, the neural network that drives [openpilot](https://github.com/commaai/openpilot), on CARLA-rendered input. The model's own uncertainty stays silent when it stops perceiving, so an external monitor watches its recurrent state. Full writeup: [Silent Collapse: A Distribution-Shift Teardown of a Production Driving Model](https://yusufdxb.github.io/papers/silent-collapse-distribution-shift-teardown.pdf).
+A teardown of `supercombo`, the neural network that drives [openpilot](https://github.com/commaai/openpilot), on CARLA-rendered input. The model's own uncertainty stays silent when it stops perceiving, so an external monitor watches its recurrent state.
 
 <p align="center">
   <a href="https://youtu.be/tnM18XGbNMY">
@@ -80,6 +80,7 @@ No model, CARLA or GPU is needed. The full end-to-end run is in [docs/DEVELOPMEN
 
 ## Documentation
 
+- Full writeup: [Silent Collapse: A Distribution-Shift Teardown of a Production Driving Model](https://yusufdxb.github.io/papers/silent-collapse-distribution-shift-teardown.pdf).
 - [docs/RESULTS.md](docs/RESULTS.md): every experiment with figures, the controls, and the generalization checks.
 - [docs/VALIDATION.md](docs/VALIDATION.md): evidence per claim and the full list of limitations.
 - [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): reproduction, repository layout, environment, roadmap and attribution.
