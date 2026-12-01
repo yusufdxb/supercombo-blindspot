@@ -22,7 +22,7 @@ A teardown of `supercombo`, the neural network that drives [openpilot](https://g
 
 ## What it does
 
-- Reimplements openpilot v0.9.7 `supercombo` inference with parity checked against comma's own reference output.
+- Reimplements openpilot v0.9.7 `supercombo` inference, parity-checked against comma's reference output.
 - Compares real comma footage with CARLA renders, instrumenting every output and the internal state.
 - Monitors the rolling spread of the 512-D recurrent state as an external collapse detector.
 - Repeats the study on openpilot v0.9.6, real night footage and ImageNet-C corruptions to bound the claim.
@@ -36,7 +36,6 @@ A teardown of `supercombo`, the neural network that drives [openpilot](https://g
 | CARLA frames above real-driving uncertainty p95 | 0 of 219 |
 | Collapse onset (blend, transition width) | 0.78, 0.015 |
 | Monitor fires on more than half of blended frames | blend 0.55 |
-| Monitor mean held-out false-positive rate | 2.41% |
 | Monitor false-positive rate on v0.9.6 | 33% |
 
 ## Quick start
