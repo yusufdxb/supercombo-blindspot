@@ -6,19 +6,17 @@
 
 A teardown of `supercombo`, the neural network that drives [openpilot](https://github.com/commaai/openpilot), on CARLA-rendered input. The model's own uncertainty stays silent when it stops perceiving, so an external monitor watches its recurrent state.
 
+**Catches a production driving model's silent collapse on CARLA-rendered input, at a 2.41% false-alarm rate on real driving.**
+
+2.41% is the mean held-out false-positive rate over four real driving corpora, leave-one-corpus-out (95% CI 0 to 5.17%, worst fold 6.90%).
+
 <p align="center">
   <a href="https://youtu.be/tnM18XGbNMY">
-    <img src="https://img.youtube.com/vi/tnM18XGbNMY/maxresdefault.jpg" width="38%" alt="Watch the demo: openpilot supercombo going blind in real time">
+    <img src="https://img.youtube.com/vi/tnM18XGbNMY/maxresdefault.jpg" width="700" alt="Watch the demo: openpilot supercombo going blind in real time">
   </a>
   <br>
   <em>Watch the real model go blind as its input is blended toward the simulator (60 s). Real night and glare do not collapse it; the failure is sim-specific.</em>
 </p>
-
-## Headline result
-
-**Catches a production driving model's silent collapse on CARLA-rendered input, at a 2.41% false-alarm rate on real driving.**
-
-2.41% is the mean held-out false-positive rate over four real driving corpora, leave-one-corpus-out (95% CI 0 to 5.17%, worst fold 6.90%).
 
 ## What it does
 
