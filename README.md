@@ -7,10 +7,10 @@ What does openpilot's driving model do when it looks at a simulator? On CARLA's 
 
 | openpilot 0.9.7, 219 frames each | Real road | CARLA |
 |---|---|---|
-| Spread of where the predicted path ends | 8.8 m | **0.46 m** |
+| Spread of where the predicted path ends (standard deviation, Subaru drive) | 8.8 m | **0.46 m** |
 | Outputs that nearly stop changing (below 1% of their real activity) | none | **8 of 10** |
 
-The monitor's false-alarm rate on held-out real driving is 2.41%, the mean over four recordings (95% interval 0 to 5.17%). All of this is about simulated input: in two real night and glare recordings, none of the outputs collapses.
+The monitor's false-alarm rate on held-out real driving is 2.41%, the mean over four recordings (95% interval 0 to 5.17%). The collapse was measured on simulated input; in two real night and glare recordings, none of the outputs collapses. One clean daytime recording does trigger the monitor, on 60% of its frames, for a reason still unknown.
 
 ## What I built
 

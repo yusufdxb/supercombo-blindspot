@@ -13,7 +13,8 @@ openpilot's shipped `supercombo` model and asks one question:
 **For the exported uncertainty, the answer depends on the real recording it is compared with.** On
 CARLA-rendered driving scenes, openpilot v0.9.7's outputs go near-constant
 across 8 of its 10 tracked output readouts, its internal recurrent state contracts to a single point, and its
-exported predictive-uncertainty heads rise 1.20 to 1.84x. Against both real recordings pooled (Subaru and RAM),
+exported predictive-uncertainty heads rise 1.20 to 1.84x against both real recordings pooled (against the RAM alone,
+lead uncertainty is 0.90x). Against both real recordings pooled (Subaru and RAM),
 all 219 CARLA frames stay below the 95th percentile on all three channels. Against the Subaru alone, plan and lead
 uncertainty exceed that car's maximum on all 219 frames. A limit taken from the Subaru would also flag nearly every
 real RAM frame, so it does not single out CARLA. An internal recurrent signal encodes the collapse as well, and its
@@ -38,7 +39,7 @@ internal feature vector instrumented.
 |---|---|---|
 | **E1** | output collapse | 8 / 10 tracked output readouts (7 heads + 3 scalars derived from them: plan, lane lines, road edges, lead, curvature, ...) fall to **< 1%** of their real-footage temporal activity on simulated input |
 | **E2** | latent-space OOD | the 512-D recurrent feature vector contracts to **0.00001×** the real spread: 219 distinct simulated frames map onto a single point |
-| **E3** | uncertainty depends on the reference | outputs shed **~99.5%** of their activity while predicted uncertainty rises 1.2-1.8×. **0%** of simulated frames exceed the 95th percentile of both cars pooled; against the Subaru alone, plan and lead uncertainty exceed that car's maximum on **100%** |
+| **E3** | uncertainty depends on the reference | outputs shed **~99.5%** of their activity while predicted uncertainty rises 1.2-1.8× against both cars pooled. **0%** of simulated frames exceed the 95th percentile of both cars pooled; against the Subaru alone, plan and lead uncertainty exceed that car's maximum on **100%** |
 | **E4** | discontinuous onset | under a real-to-CARLA blend, output activity first inflates to **6.3×** baseline (ghosted-input thrash), then collapses across a **hard discontinuity** at ~78% CARLA (transition width **0.015**); plan uncertainty rises early in the blend (0.33 to 0.59 by alpha 0.40) and barely changes at the discontinuity (0.56 to 0.55) |
 | **E5** | encoder stays active | per-stage temporal activity (CARLA / real) holds at or above baseline through the full sweep (minimum 0.96; several stages amplify 1.4-2.1×). Activity magnitude is not proof of correct perception, but it rules out an encoder that has gone quiescent: the earliest contraction among probed tensors is **downstream** of the encoder, in the recurrent / policy stack |
 | **E6** | internal detectability | a 1st-percentile threshold on the rolling spread of the model's own 512-D recurrent vector fires on >50% of CARLA-blended frames at alpha 0.550, well ahead of the E4 discontinuity at ~0.78. Leave-one-corpus-out across four real corpora yields a **2.41%** mean false-positive rate (95% CI [0%, 5.17%]) |
@@ -115,7 +116,8 @@ of the simulated world is frozen and degenerate.
 ![E3 output activity lost and uncertainty against the pooled p95](../report/figures/e3_confidence.png)
 
 `supercombo`'s plan, lead, and curvature heads emit predicted uncertainties (MDN standard
-deviations). On CARLA the outputs shed ~99.5% of their activity and predicted uncertainty rises 1.2-1.8×.
+deviations). On CARLA the outputs shed ~99.5% of their activity and predicted uncertainty rises 1.2-1.8×
+against both cars pooled.
 **Against Subaru and RAM pooled, not one of 219 CARLA frames exceeds the 95th percentile. Against the
 Subaru alone, plan and lead uncertainty exceed that car's maximum on all 219**; curvature uncertainty
 exceeds the Subaru's 95th percentile on none and the RAM's on 91. A limit from the Subaru also flags

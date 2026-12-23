@@ -1,6 +1,6 @@
 # Threat Model
 
-This document states the runtime failure mode Phantom-Braking targets, the defenses an openpilot-class stack actually deploys against that failure, why each of those defenses misses the mode we observe, and the role of E6 as a complementary monitor.
+This document states the runtime failure mode Phantom-Braking targets, the defenses a driving stack could use against that failure, why several of them would likely miss it, and the role of E6 as a complementary monitor.
 
 ## 1. Threat
 
@@ -12,14 +12,14 @@ A production driving model is used in a visual context shifted from its training
 
 The centerpiece is E3: the in-model uncertainty that downstream code could use to detect this condition does move, but whether it crosses a limit depends on the real recording that sets the limit.
 
-## 2. Existing defenses, and why they miss this mode
+## 2. Existing defenses, and why they may miss this mode
 
-Output-side runtime monitors are the standard defense in shipped driving stacks. The arguments below follow from the measured activity and uncertainty; apart from the uncertainty limits, no such monitor was run.
+Output-side runtime monitors are a common defense. The arguments below follow from the measured activity and uncertainty; apart from the uncertainty limits, no such monitor was run.
 
 - **Predictive-uncertainty heads.** Direct E3 evidence: ratios 1.20-1.84x of real, 0% of CARLA frames above the pooled real p95. A threshold tuned on both cars pooled, or on the RAM, does not fire on plan or lead. One tuned on the Subaru fires on every CARLA frame and on nearly every real RAM frame. This is the defense closest to a learned OOD detector inside supercombo, and it has no limit that worked for both cars.
-- **Plan-feasibility and plausibility limits (steering rate, accel bounds, lateral acceleration caps).** Per E1, the plan and accel_t0 outputs collapse toward zero (plan activity 0.0057x real, accel_t0 activity 0.0040x real). A zero-magnitude plan does not violate plausibility limits; it looks like a stationary scene with no required action. Plausibility passes.
+- **Plan-feasibility and plausibility limits (steering rate, accel bounds, lateral acceleration caps).** Per E1, the plan and accel_t0 outputs collapse toward zero (plan activity 0.0057x real, accel_t0 activity 0.0040x real). A zero-magnitude plan does not violate plausibility limits; it looks like a stationary scene with no required action. A plausibility check would have nothing to flag.
 - **Output-disagreement / temporal-consistency checks (frame-to-frame jitter, output variance).** Once outputs freeze (E1 activity ratios under 1%), temporal variance drops, not rises. A jitter monitor would interpret the freeze as the system being more stable, not less.
-- **Ensembles on the same architecture.** E5 localizes the collapse downstream of the vision encoder (per-stage activity ratios at alpha=1: head 2.14, stem 1.43, stage3 2.06). E5 submodule probing (`report/e5_submodule_results.md`) further pins the cliff entry to `summarizer_div` (the VAE-mu bottleneck, cliff alpha 0.900), with amplification at `action_block_body` (cliff alpha 0.500) due to the `prev_desired_curv` feedback loop. The transformer + reduce-sum stage is a passive relay. An ensemble of the same architecture trained on the same data would share the same downstream collapse path.
+- **Ensembles on the same architecture.** E5 localizes the collapse downstream of the vision encoder (per-stage activity ratios at alpha=1: head 2.14, stem 1.43, stage3 2.06). E5 submodule probing (`report/e5_submodule_results.md`) further pins the cliff entry to `summarizer_div` (the VAE-mu bottleneck, cliff alpha 0.900), with amplification at `action_block_body` (cliff alpha 0.500) due to the `prev_desired_curv` feedback loop. The transformer + reduce-sum stage is a passive relay. An ensemble of the same architecture trained on the same data might share the same downstream collapse path; no ensemble was run.
 - **Input-side image quality checks (blur, exposure, sensor noise).** CARLA-clean is sharper, more uniform, and less noisy than real driving footage. Input-quality monitors will rate it as good.
 
 From these arguments, plausibility, jitter and image-quality checks would treat the collapse as a benign quiet scene. A monitor for unusually low output activity is the obvious counterexample; it was not built or tested.
@@ -42,7 +42,7 @@ The claim is not that E6 replaces output-side monitors. It is that the model's o
 - **N=1 OOD axis.** CARLA-clean is a known extreme distribution shift (synthetic rendering, simplified textures, no real sensor noise, no weather). It is the easiest case in which to find a cliff. We do not claim E6 generalizes to harder real-world shifts on present evidence.
 - **Limited real-world OOD validation.** Two real night and glare recordings have been tested and do not induce the collapse (`report/real_weather_results.md`); rain, fog, novel geography, sensor degradation, and adversarial perturbations on real footage remain project-pending. Generalizing E6 across simulator engines and real-world OOD stimuli is the stated next step.
 - **E5 layer localization is partial.** Per-stage cliff-alpha values are nan in `report/e5_results.md`; we conclude the collapse is downstream of the encoder by ruling out the encoder, not by pinning the collapse to a specific recurrent submodule. Pinning is also project-pending.
-- **In-sample vs LOCO FPR.** In-sample FPR is 1.15% (definitional, not a generalization claim). LOCO max is 2.07% on the ram corpus. With only two real corpora the LOCO estimate has high variance; a third corpus is needed before quoting a single FPR.
+- **In-sample vs LOCO FPR.** In-sample FPR is 1.15% (definitional, not a generalization claim). LOCO max is 2.07% on the ram corpus. With four corpora the mean is 2.41% and the maximum 6.90%; fleet-scale rates need more.
 
 ## 5. Safety implication
 

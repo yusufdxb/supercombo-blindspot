@@ -21,7 +21,7 @@ reference acceleration output within +/-0.5 m/s^2 on all 1,159 evaluated real-fo
 (median absolute delta 0.0409 m/s^2). On CARLA-rendered clean roads, 8 of 10 tracked output readouts retain
 less than 1% of their real-driving temporal activity and the 512-D recurrent feature contracts to
 about 1e-5 of its real spread. The three monitored exported uncertainty channels increase by 1.20x
-to 1.84x. Against the two real recordings pooled (a Subaru and a RAM), 0 of 219 CARLA analysis frames exceed
+to 1.84x relative to the two real recordings pooled. Against the two real recordings pooled (a Subaru and a RAM), 0 of 219 CARLA analysis frames exceed
 their 95th-percentile thresholds; against the Subaru alone, plan and lead uncertainty exceed that car's
 maximum on all 219 frames. The Subaru's own thresholds would also flag 218 and 219 of 219 real RAM frames on
 those channels, so none of the three provided a threshold that separated CARLA from real driving in both cars,
@@ -69,7 +69,7 @@ network in comma's shipped openpilot driver-assistance system (Chen et al. 2022)
 CARLA-rendered clean roads, 8 of 10 of the model's tracked output readouts collapse to under 1% of their
 real-driving temporal activity, and the 512-D recurrent state that threads the model's memory
 across frames freezes to roughly 1e-5 of its real spread. The model's own predictive-uncertainty
-heads rise 1.20x to 1.84x. Whether that counts as a warning depends on the reference. Against the Subaru and RAM
+heads rise 1.20x to 1.84x relative to the two real recordings pooled. Whether that counts as a warning depends on the reference. Against the Subaru and RAM
 recordings pooled, 0 of 219 CARLA frames exceed the 95th percentile on any of the three heads. Against the Subaru
 alone, plan and lead uncertainty exceed that car's maximum on all 219. The planning trajectory, the acceleration
 command, and the lane and lead geometry go nearly constant, while plan and lead uncertainty
@@ -222,7 +222,7 @@ them.
 simulator, an unfamiliar geography, a degraded or unusual sensor condition. The rendered simulator is the only
 one found to cause a sustained failure here, and most others were not tested. Under it, three things happen together. The output heads collapse to a
 plausible, nearly constant signal; the recurrent state that carries the model's temporal memory freezes; and the
-model's own predictive uncertainty rises by 1.20x to 1.84x, which stays inside the range of two real recordings
+model's own predictive uncertainty rises by 1.20x to 1.84x relative to the two real recordings pooled, which stays inside the range of two real recordings
 pooled. The concern is a model whose outputs stop following the scene while a limit set on that pooled range does
 not trip.
 
@@ -234,7 +234,7 @@ alone they trip on all 219, and also on 218 and 219 of 219 real RAM frames. For 
 limits the premise of the SelfOracle and uncertainty-quantification line, which builds misbehaviour predictors on
 the confidence signal: the signal carries information, but the threshold did not transfer.
 
-**Why output-plausibility and temporal-jitter monitors miss it.** A second defense checks that the
+**Why output-plausibility and temporal-jitter monitors would likely miss it.** A second defense checks that the
 model's outputs are physically plausible: bounded acceleration, feasible curvature, a sane plan. The
 collapsed outputs are near-constant and in-range, so a bounds check of this kind has nothing to trip on,
 though we did not implement a specific plausibility monitor or test whether a production stack would
@@ -246,7 +246,7 @@ a frozen output has lower temporal variance than an active one, so a jitter moni
 as increased stability, the very thing it is built to reward. (These are structural arguments from the
 measured activity ratios, not separate experiments.)
 
-**Why same-architecture ensembles and input-quality checks miss it.** A fourth defense runs an
+**Why same-architecture ensembles and input-quality checks may miss it.** A fourth defense runs an
 ensemble and flags disagreement. Section 5.5 localizes the collapse downstream of the vision encoder,
 in a path every instance of the same architecture shares, which suggests an ensemble of identically
 trained copies would be correlated rather than disagreeing. We did not test this: correlated ensemble
@@ -433,7 +433,7 @@ frames exceeds the pooled real p95. The outputs lose roughly 99.5% of their acti
 uncertainty does not cross a threshold calibrated on the pooled recordings.
 
 The pooled comparison hides a difference between the cars. Mean plan uncertainty is 0.325 on the Subaru, 0.495 on
-the RAM, and 0.552 on CARLA. Against the Subaru alone, plan and lead uncertainty exceed not only the p95 but the
+the RAM, and 0.552 on CARLA. Against the RAM alone, mean lead uncertainty on CARLA is lower, at 0.90x. Against the Subaru alone, plan and lead uncertainty exceed not only the p95 but the
 maximum of that recording on all 219 CARLA frames, while curvature uncertainty exceeds its p95 on none. Against
 the RAM alone, plan and lead exceed the p95 on none and curvature on 91. The same limits applied to the other
 car's real frames show why this does not make a monitor: the Subaru p95 flags 218 (plan) and 219 (lead) of 219 real
@@ -791,7 +791,7 @@ A publicly released Level-2 driving model, openpilot v0.9.7 supercombo (a shippe
 this study, since superseded), shown CARLA-rendered input, collapses to a
 plausible near-constant: 8 of 10 tracked output readouts
 fall to under 1% of real activity and the recurrent state freezes to about 1e-5 of its real spread. Its exported
-uncertainty rises by 1.20x to 1.84x. That stays below the p95 of the two real recordings pooled on all 219 CARLA
+uncertainty rises by 1.20x to 1.84x relative to the two real recordings pooled. That stays below the p95 of the two real recordings pooled on all 219 CARLA
 frames, and above the maximum of the Subaru recording on all 219 for plan and lead. Calm-looking simulation
 outputs can therefore reflect near-constant outputs rather than scene response, and whether the exported
 uncertainty shows it depends on the recording that sets the limit. No simulation
