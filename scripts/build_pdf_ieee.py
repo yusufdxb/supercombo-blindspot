@@ -29,8 +29,8 @@ FIGDIR = ROOT / "report" / "figures_print"
 BUILD = ROOT / "paper" / "_ieee_build"
 OUT = ROOT / "paper" / "paper_ieee.pdf"
 
-TITLE = ("Silent Collapse: A Distribution-Shift Teardown of a Production "
-         "Driving Model and a Zero-Retraining Recurrent-State Monitor")
+TITLE = ("Output Collapse on Simulated Input: A Distribution-Shift Teardown of openpilot's "
+         "Driving Model and a Recurrent-State Monitor")
 AUTHOR = "Yusuf Guenena"
 AFFIL = ("Y. Guenena is with the Department of Electrical and Computer Engineering, "
          "Wayne State University, Detroit, MI 48202, USA (e-mail: "

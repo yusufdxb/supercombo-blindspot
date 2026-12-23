@@ -1,4 +1,4 @@
-# Silent Collapse: A Distribution-Shift Teardown of a Production Driving Model and a Zero-Retraining Recurrent-State Monitor
+# Output Collapse on Simulated Input: A Distribution-Shift Teardown of openpilot's Driving Model and a Recurrent-State Monitor
 
 **Yusuf Guenena**
 Wayne State University
@@ -880,8 +880,10 @@ holds for the Subaru and RAM recordings pooled. Against the Subaru recording alo
 that recording's maximum on all 219 frames. This revision reports both comparisons (Section 5.3), describes the
 uncertainty along the blend as it was measured (Section 5.4), does the same for v0.9.6 (Section 5.8), and limits the
 statements about real night and glare to the two recordings tested. No measurement, table value, or figure value has
-changed; the labels of Figures 1 and E3 have. The title is unchanged so that existing references stay valid; read
-"silent" in it as "not flagged by a limit set on both recordings pooled". The PDF first published on
+changed; the labels of Figures 1 and E3 have. The
+report was formerly titled "Silent Collapse: A Distribution-Shift Teardown of a Production Driving Model
+and a Zero-Retraining Recurrent-State Monitor". Citations of that title refer to this report, and the
+file name of the PDF is unchanged. The PDF first published on
 2 August 2026 predates the confound controls (Section 5.9) and other revisions of July 2026, which are included here.
 
 ---

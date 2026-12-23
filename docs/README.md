@@ -1,6 +1,6 @@
 # Documentation
 
-- Full writeup: [Silent Collapse: A Distribution-Shift Teardown of a Production Driving Model](https://yusufdxb.github.io/papers/silent-collapse-distribution-shift-teardown.pdf).
+- Full writeup: [Output Collapse on Simulated Input: A Distribution-Shift Teardown of openpilot's Driving Model and a Recurrent-State Monitor](https://yusufdxb.github.io/papers/silent-collapse-distribution-shift-teardown.pdf).
 - [docs/RESULTS.md](RESULTS.md): every experiment with figures, the controls, and the generalization checks.
 - [docs/VALIDATION.md](VALIDATION.md): evidence per claim and the full list of limitations.
 - [docs/DEVELOPMENT.md](DEVELOPMENT.md): reproduction, repository layout, environment, roadmap and attribution.

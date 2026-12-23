@@ -359,4 +359,5 @@ CONCLUSION (corrects the earlier negative result): E6 (temporal collapse, AUROC
 ~0.99) + per-vehicle PCA-Mahalanobis k=32 (photometric corruption, AUROC 1.000) is
 a hybrid that covers BOTH failure classes at a controlled within-vehicle FPR (~2%).
 Demo + figure: `env -u PYTHONPATH .venv/bin/python -m src.e8_pca_hybrid` ->
-report/figures/e8_demo.png.
+report/figures/e8_demo.png. (The committed file's heading was edited on pixels on 23 December 2026, see the figure notes in
+docs/DEVELOPMENT.md; its values are unchanged.)

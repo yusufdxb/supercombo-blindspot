@@ -84,6 +84,15 @@ python -m src.conformal_results && python -m src.lead_time          # conformal 
 | `paper/manuscript.md` | manuscript source; not submitted |
 | [full writeup (PDF)](https://yusufdxb.github.io/papers/silent-collapse-distribution-shift-teardown.pdf) | rendered writeup, hosted on the portfolio site |
 
+## Figure notes
+
+- `report/figures/e8_demo.png` and its copy in `report/figures_print/`: on 23 December 2026 the heading was
+  replaced by editing the pixels of the title strip, because the figure's input cache (`report/e7_collected.npz`) is
+  not in the repository. Bars, curves, axes and values are untouched. `src/e8_pca_hybrid.py` carries the new heading
+  for the next full redraw.
+- `e3_confidence.png`, `e3_confidence_v096.png` and `hero.png` in both folders were redrawn on the same day from the
+  committed data, with corrected labels and the same values.
+
 ## Environment
 
 openpilot **v0.9.7** (`supercombo.onnx`, 51 MB, from the v0.9.7 tag) and **v0.9.6** (upgrade
