@@ -15,7 +15,7 @@ re-derives every E1 / E2 / E3 / E4 table and figure from the committed output ca
 (`report/teardown_collected.npz`, `report/e4_collected.npz`).
 
 **Verification from a fresh clone.** The CPU suite runs against the committed caches and needs no
-model, no CARLA, and no GPU. Measured on Python 3.10: `317 passed, 27 skipped, 7 deselected`, where
+model, no CARLA, and no GPU. Measured on Python 3.10: `319 passed, 27 skipped, 7 deselected`, where
 the skips are the GPU/CARLA collection paths and the deselections are the `slow` marker set in
 `pytest.ini`.
 

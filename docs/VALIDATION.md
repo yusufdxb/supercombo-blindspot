@@ -50,7 +50,7 @@ Each claim, its evidence and where it was measured. Claim boundaries are registe
 | Monitor on the same two recordings | fires on 0% |
 | C++ monitor vs Python reference | agrees to 3.4e-13 |
 | C++ monitor time per frame (x86) | about 0.4 us |
-| Tests on a fresh clone (CPU) | 317 passed, 27 skipped |
+| Tests on a fresh clone (CPU) | 319 passed, 27 skipped |
 
 ## Limitations in brief
 
