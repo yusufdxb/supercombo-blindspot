@@ -96,3 +96,25 @@ thereafter ~2 ms/frame.
 openpilot and `supercombo` are the property of comma.ai and are vendored here under their respective
 terms for parity-reference purposes only. This is independent research, not affiliated with or
 endorsed by comma.ai.
+
+## Quick start and code map
+
+```bash
+pip install -r requirements-ci.txt matplotlib
+python -m src.teardown      # output collapse, latent and uncertainty tables and figures, from the committed cache
+python -m src.e4_interp     # real-to-CARLA blend sweep, from its cache
+python -m pytest -q         # unit tests plus regression tests
+```
+
+No model, CARLA or GPU is needed. The full end-to-end run is in [docs/DEVELOPMENT.md](DEVELOPMENT.md#reproducibility) and [REPRODUCE.md](../REPRODUCE.md).
+
+- `src/state.py`, `src/parser.py`: parity-controlled `supercombo` inference and recurrent state.
+- `src/teardown.py`, `src/e4_interp.py`: the collapse teardown and the real-to-CARLA blend sweep.
+- `src/scenario.py`: the CARLA harness, kept as the control that exposed the result.
+- `deploy/cpp/`: portable C++17 version of the monitor with a latency microbenchmark.
+- Full layout: [docs/DEVELOPMENT.md](DEVELOPMENT.md#repository-layout).
+
+- Reimplements openpilot v0.9.7 `supercombo` inference, parity-checked against comma's reference output.
+- Compares real comma footage with CARLA renders, instrumenting every output.
+- Monitors the rolling spread of the 512-D recurrent state as an external collapse detector.
+- Repeats the study on v0.9.6, real night footage and ImageNet-C corruptions.

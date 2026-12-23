@@ -18,7 +18,7 @@ real-driving range. No quantity the model emits would signal to a downstream mon
 ceased to perceive. An internal recurrent signal *does* encode the failure and is recoverable (E6),
 but the model never exposes it.
 
-Demo video (60 s): [watch on YouTube](https://youtu.be/tnM18XGbNMY). The dashcam image is shifted toward simulator while the predicted path collapses and the model's confidence barely reacts. Real night and glare do not collapse it; the failure is sim-specific.
+The dashcam image is shifted toward simulator until the predicted path stops changing; the model's own uncertainty rises but stays within the range of the pooled real recordings ([how that depends on the comparison](#the-uncertainty-result-depends-on-the-comparison)). Real night and glare do not collapse it; the failure is sim-specific. An earlier demo video showed a "model confidence" percentage. The model has no such output: the demo script computed it from the plan uncertainty with a hand-chosen scale, so the video is no longer linked.
 
 Detailed findings and per-experiment write-ups, moved from the front page README. Per-experiment tables are in `report/`.
 
@@ -252,3 +252,19 @@ claims and source artifacts are registered in [`evidence_register.md`](evidence_
   20 Hz control budget). The in-the-loop ROS 2 node resides in `policy-health-monitor`; Jetson Orin
   NX on-device timing is on the [Roadmap](DEVELOPMENT.md#roadmap). ([deployment](../report/deployment_results.md), [`deploy/cpp/`](../deploy/cpp/))
 
+## Result table, formerly on the front page
+
+2.41% is the mean held-out false-positive rate over four real driving corpora, leave-one-corpus-out (95% CI 0 to 5.17%, worst fold 6.90%).
+
+| Measure | Value |
+|---|---|
+| Output readouts collapsing below 1% of real activity (CARLA) | 8/10 |
+| Recurrent-state spread vs real (CARLA) | 0.00001x |
+| CARLA frames above real-driving uncertainty p95 | 0/219 |
+| Collapse onset blend and transition width (one source vehicle) | 0.78, 0.015 |
+| Blend where monitor fires on >50% of frames (one source vehicle) | 0.55 |
+| Monitor false-positive rate on v0.9.6 | 33% |
+
+## The uncertainty result depends on the comparison
+
+Zero of 219 CARLA frames exceed the 95th percentile of real driving when the two real recordings (Subaru and RAM) are pooled. Against the Subaru recording alone the picture changes: its plan uncertainty has a 95th percentile of 0.37, CARLA's is 0.55 on average, and all 219 CARLA frames lie above that line. In the blend from that recording toward CARLA, 78% of the frames do so from a blend of 0.225 on. The model's uncertainty therefore rises, but stays inside the range seen across both real recordings. It is a property of the pooled comparison, not proof that the channel carries no information. Source: `report/e4_collected.npz` (`python -m src.e4_interp`).

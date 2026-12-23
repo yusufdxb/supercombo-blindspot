@@ -40,3 +40,22 @@ Each claim, its evidence and where it was measured. Claim boundaries are registe
   probe rather than a photometric sim-to-real morph. Its 0.015 transition width is a
   linear-interpolation estimate within a single 0.025-wide alpha step.
 
+## Checks in brief
+
+| Check | Result |
+|---|---|
+| Parity with comma's reference (real footage, 1159 frames) | 100% within 0.5 m/s2 |
+| Parity on v0.9.6 (560 frames) | 100% within 0.5 m/s2 |
+| Real night and glare footage, heads collapsing | 0 of 10 |
+| Monitor on real night and glare footage | fires on 0% |
+| C++ monitor vs Python reference | agrees to 3.4e-13 |
+| C++ monitor time per frame (x86) | about 0.4 us |
+| Tests on a fresh clone (CPU) | 317 passed, 27 skipped |
+
+## Limitations in brief
+
+- The monitor is a collapse detector, not a general out-of-distribution detector: it largely misses photometric corruptions (15 ImageNet-C types, mean AUROC 0.52 to 0.74).
+- On openpilot v0.9.6 the failure is chaotic amplification rather than collapse, and the monitor's false-positive rate is 33%. Only two model versions were tested, and only against CARLA.
+- "Real" is four calibration corpora, so fleet-scale false alarms are likely higher than 2.41%. One real daytime segment outside the four corpora trips the monitor on 60% of its frames, for an unexplained reason.
+- Early warning depends on the real-driving source: on a second vehicle (RAM) the collapse arrives gradually (width 0.274) and the monitor fires later (blend 0.85), giving no lead. Jetson Orin NX on-device timing has not been measured (see the [roadmap](DEVELOPMENT.md#roadmap)).
+- The blend is a double exposure of two scenes, and the 0.015 transition width is an estimate within a single blend step.
