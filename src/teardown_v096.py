@@ -19,7 +19,8 @@ import numpy as np
 from src.teardown import (
     COLLAPSE, HEAD_NAMES, N, SCALARS, WARMUP, WARN_C, CARLA_C, REAL_C,
     _flat, _plt, _post,
-    e1_collapse_map, e2_feature_ood, e3_confidence,
+    e1_collapse_map, e2_feature_ood, e3_by_reference, e3_confidence,
+    reference_table,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -118,7 +119,7 @@ def fig_confidence_v096(e3: list[dict]) -> None:
     b1 = ax.bar(x - w / 2, lost, w, color=CARLA_C,
                 label="output activity lost on CARLA")
     b2 = ax.bar(x + w / 2, flagged, w, color=REAL_C,
-                label="CARLA frames the model flags abnormal (uncertainty > real p95)")
+                label="CARLA frames with uncertainty above the p95 of both cars pooled")
     ax.bar_label(b1, fmt="%.1f%%", padding=3, color="#0b0b0b", fontsize=10)
     ax.bar_label(b2, fmt="%.0f%%", padding=3, color="#0b0b0b", fontsize=10)
     ax.set_ylim(0, 112)
@@ -132,7 +133,7 @@ def fig_confidence_v096(e3: list[dict]) -> None:
     plt.close(fig)
 
 
-def _write_results_md(e1, e2, e3) -> None:
+def _write_results_md(e1, e2, e3, by_ref) -> None:
     L = ["# Teardown results (v0.9.6)", "",
          f"Real: Subaru + RAM segments (320 frames captured, {WARMUP} warmup discarded; "
          f"319 stored after pair-processing, 219 analysis frames). "
@@ -156,6 +157,7 @@ def _write_results_md(e1, e2, e3) -> None:
         L.append(f"| {r['head']} | {100*r['out_ratio']:.1f}% | {r['unc_real']:.4f} | "
                  f"{r['unc_carla']:.4f} | {r['unc_ratio']:.2f}x | "
                  f"{100*r['carla_above_real_p95']:.0f}% |")
+    L += ["", *reference_table(by_ref)]
     RESULTS_MD.parent.mkdir(parents=True, exist_ok=True)
     RESULTS_MD.write_text("\n".join(L) + "\n")
 
@@ -188,6 +190,7 @@ def main(argv: list[str] | None = None) -> int:
     e1 = e1_collapse_map(real, carla)
     e2 = e2_feature_ood(real, carla)
     e3 = e3_confidence(real, carla)
+    by_ref = e3_by_reference(subaru, ram, carla)
 
     print("\n=== E1  OUTPUT COLLAPSE MAP v0.9.6 (post-warmup temporal activity) ===")
     print(f"  {'head':<16} {'real':>11} {'CARLA':>11} {'CARLA/real':>11} "
@@ -210,11 +213,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  {r['head']:<14} {100*r['out_ratio']:>12.1f}% {r['unc_real']:>10.4f} "
               f"{r['unc_carla']:>11.4f} {r['unc_ratio']:>10.2f}x "
               f"{100*r['carla_above_real_p95']:>14.0f}%")
+    print("\n".join(["", *reference_table(by_ref)[4:]]))
 
     fig_collapse_v096(e1)
     fig_features_v096(e2)
     fig_confidence_v096(e3)
-    _write_results_md(e1, e2, e3)
+    _write_results_md(e1, e2, e3, by_ref)
     print(f"\nfigures -> {FIG_DIR}/   results -> {RESULTS_MD}")
 
     collapsed = [r["head"] for r in e1 if r["ratio"] < COLLAPSE]

@@ -10,9 +10,9 @@ Each claim, its evidence and where it was measured. Claim boundaries are registe
 |---|---|---|
 | E1 output collapse | 8/10 tracked output readouts fall below 1% of real activity | openpilot v0.9.7, CARLA renders vs real comma footage (Subaru/RAM) |
 | E2 latent-space OOD | The recurrent feature reaches 87.9% in-sample centroid-direction classification accuracy against real (d'=2.19); held-out evidence is the LOCO analysis, not this number | openpilot v0.9.7, CARLA vs real (Subaru/RAM) |
-| E3 uncertainty | Exported uncertainty heads rise only 1.20-1.84×; 0/219 CARLA frames exceed the real p95 | openpilot v0.9.7, CARLA (Subaru/RAM) |
+| E3 uncertainty | Exported uncertainty heads rise 1.20-1.84×; 0/219 CARLA frames exceed the p95 of Subaru and RAM pooled; against the Subaru alone, plan and lead exceed its maximum on 219/219 | openpilot v0.9.7, CARLA (Subaru/RAM) |
 | E4 onset | Hard discontinuity on Subaru (width 0.015); gradient on RAM (width 0.274) | openpilot v0.9.7, real-to-CARLA blend |
-| Replication on v0.9.6 | Exported uncertainty is likewise blind to the shift while the internal feature space stays highly discriminative (d'=6.8, 100% in-sample centroid-direction accuracy) | openpilot v0.9.6, CARLA vs real |
+| Uncertainty on v0.9.6 | 0/219 CARLA frames exceed the pooled p95 for plan and lead, 30/219 for curvature; against the Subaru alone, plan and lead exceed its maximum on 219/219. The internal feature space separates the two in-sample (d'=6.8, 100% centroid-direction accuracy) | openpilot v0.9.6, CARLA vs real |
 | Pixel-statistic and warp controls (E9, E9b) | Matching CARLA's low-level pixel statistics (moment / marginal-histogram / low-frequency Fourier) does not lift the recurrent freeze, though output quiescence partly recovers (readouts below 1% fall 8/10 to 1-3/10). The zero-calibration warp applied to real footage does not collapse it (0/10 readouts below either threshold, though 89.4% separable); CARLA still freezes under the identical warp. Neither is sufficient to explain the freeze | openpilot v0.9.7, real footage and CARLA |
 | v0.9.6 failure mode | 1/10 heads collapse (vs 8/10 on v0.9.7); the model fails by chaotic amplification. The E6 monitor shows 33% LOCO FPR vs 2.4% on v0.9.7 | openpilot v0.9.6, CARLA |
 | E6 monitor | The rolling recurrent-spread detector is a collapse detector; E7 shows photometric corruptions evade it (mean AUROC 0.52-0.74) | v0.9.7, real corpora and ImageNet-C |
@@ -46,8 +46,8 @@ Each claim, its evidence and where it was measured. Claim boundaries are registe
 |---|---|
 | Parity with comma's reference (real footage, 1159 frames) | 100% within 0.5 m/s2 |
 | Parity on v0.9.6 (560 frames) | 100% within 0.5 m/s2 |
-| Real night and glare footage, heads collapsing | 0 of 10 |
-| Monitor on real night and glare footage | fires on 0% |
+| Two real night and glare recordings, heads collapsing | 0 of 10 |
+| Monitor on the same two recordings | fires on 0% |
 | C++ monitor vs Python reference | agrees to 3.4e-13 |
 | C++ monitor time per frame (x86) | about 0.4 us |
 | Tests on a fresh clone (CPU) | 317 passed, 27 skipped |

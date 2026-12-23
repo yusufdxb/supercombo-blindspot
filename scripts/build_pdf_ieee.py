@@ -35,7 +35,8 @@ AUTHOR = "Yusuf Guenena"
 AFFIL = ("Y. Guenena is with the Department of Electrical and Computer Engineering, "
          "Wayne State University, Detroit, MI 48202, USA (e-mail: "
          "yusuf.a.guenena@gmail.com). Code and data: "
-         "\\url{https://github.com/yusufdxb/supercombo-blindspot}")
+         "\\url{https://github.com/yusufdxb/supercombo-blindspot}. "
+         "Revised 23 December 2026; the changes are listed in the revision note at the end.")
 KEYWORDS = ("Out-of-distribution detection, autonomous driving, distribution shift, "
             "runtime monitoring, recurrent neural networks, simulation-to-reality gap, "
             "safety-critical machine learning.")
@@ -78,10 +79,10 @@ CITES: list[tuple[str, str]] = [
 FIGURES: dict[str, list[tuple[str, str, bool]]] = {
     "E1: Output collapse": [("e1_head_collapse.png", "E1: per-head CARLA-to-real temporal-activity ratio. Eight of ten output heads collapse below 1 percent of real activity; pose and meta survive.", False)],
     "E2: Recurrent-feature freeze": [("e2_feature_ood.png", "E2: projected 512-D recurrent feature space. Real-driving states spread out; CARLA states freeze to a single point.", False)],
-    "E3: Uncertainty silence": [("e3_confidence.png", "E3: predictive-uncertainty distributions, real versus CARLA, against the real-driving 95th percentile. Uncertainty barely moves while outputs collapse.", False)],
+    "E3: Uncertainty response": [("e3_confidence.png", "E3: output activity lost on CARLA, and CARLA frames whose uncertainty exceeds the 95th percentile of the Subaru and RAM recordings pooled (0 of 219). Against the Subaru alone, plan and lead uncertainty exceed that car's maximum on all 219 frames.", False)],
     "E4: Cliff characterization": [("e4_interpolation.png", "E4 (Subaru): a hard cliff. Output activity falls from 0.9 to 0.1 of real over a transition width of 0.015.", False),
                                    ("e4_ram_interpolation.png", "E4 (RAM): a gradient (transition width 0.274), not a cliff. The cliff shape is segment-dependent.", False)],
-    "E5: Localization": [("e5_layer_localization.png", "E5a: per-stage vision-encoder activity ratio. Every encoder stage stays at or above real activity; the collapse is not in perception.", False),
+    "E5: Localization": [("e5_layer_localization.png", "E5a: per-stage vision-encoder activity ratio. No encoder stage goes quiet; among the probed tensors the collapse appears downstream. Activity alone does not show that perception is correct.", False),
                          ("e5_submodule_localization.png", "E5b: per-submodule cliff-alpha. The collapse enters at the recurrent summarizer (cliff 0.900) and the action-block feedback path (cliff 0.500).", False)],
     "E6: Monitor detection": [("e6_detector.png", "E6: monitor fired fraction versus alpha. The monitor fires at alpha 0.550, before the output cliff at 0.784.", False),
                               ("auroc_vs_alpha.png", "E6: AUROC versus alpha for all five detectors.", False)],
@@ -90,7 +91,7 @@ FIGURES: dict[str, list[tuple[str, str, bool]]] = {
                              ("e7_overlay.png", "E7c: cell-for-cell output-collapse count versus monitor AUROC. No corruption cell reaches the collapse cutoff.", False)],
 }
 
-HERO = ("hero.png", "Four findings at a glance: output collapse (E1), uncertainty silence (E3), "
+HERO = ("hero.png", "Four findings at a glance: output collapse (E1), uncertainty against the pooled real p95 (E3), "
         "the Subaru cliff (E4), and recurrent-state monitor detection (E6).")
 
 TABLE_E6OP = r"""
@@ -154,11 +155,11 @@ TABLE_TAXONOMY = r"""
 \hline
 \textbf{Bucket} & \textbf{Claims} \\
 \hline
-VERIFIED (v0.9.7, CARLA, Subaru/RAM corpora) & E1: 8/10 tracked output readouts (7 heads plus 3 scalars derived from them) collapse to under 1\% of real activity. E2: recurrent feature is OOD and reaches 87.9\% in-sample centroid-direction classification accuracy against real ($d'=2.19$); held-out evidence is the LOCO analysis, not this figure. E3: exported predictive-uncertainty heads rise only 1.20--1.84$\times$; 0/219 CARLA frames exceed real p95, so the exported uncertainty channel is not a reliable OOD monitor for this collapse. E4: collapse arrives as a hard cliff on the Subaru source (transition width 0.015) and as a gradient on the RAM source (width 0.274). \\
+VERIFIED (v0.9.7, CARLA, Subaru/RAM corpora) & E1: 8/10 tracked output readouts (7 heads plus 3 scalars derived from them) collapse to under 1\% of real activity. E2: recurrent feature is OOD and reaches 87.9\% in-sample centroid-direction classification accuracy against real ($d'=2.19$); held-out evidence is the LOCO analysis, not this figure. E3: exported predictive-uncertainty heads rise 1.20--1.84$\times$; 0/219 CARLA frames exceed the p95 of Subaru and RAM pooled, while plan and lead exceed the Subaru's maximum on 219/219; no p95 limit from one car separated CARLA from the other car's real driving. E4: collapse arrives as a hard cliff on the Subaru source (transition width 0.015) and as a gradient on the RAM source (width 0.274). \\
 \hline
-REPLICATED on v0.9.6 & v0.9.6's exported uncertainty is likewise blind to the shift while its internal feature space remains highly discriminative (100\% in-sample centroid-direction accuracy, $d'=6.8$). \\
+REPLICATED IN PART on v0.9.6 & v0.9.6's plan and lead uncertainty also stay below the pooled p95 on 219/219 CARLA frames and above the Subaru's maximum on 219/219; curvature exceeds the pooled p95 on 30/219. Its internal feature space separates the two in-sample (100\% centroid-direction accuracy, $d'=6.8$). \\
 \hline
-CONTRADICTED / DIFFERS on v0.9.6 & The silent output freeze does not replicate: only 1/10 readouts collapses versus 8/10; the alpha-blend sweep shows chaotic amplification (peaks 14.6$\times$ real) rather than a cliff. The E6 monitor does not transfer (33\% LOCO mean FPR vs 2.4\% on v0.9.7). \\
+CONTRADICTED / DIFFERS on v0.9.6 & The output freeze does not replicate: only 1/10 readouts collapses versus 8/10; the alpha-blend sweep shows chaotic amplification (peaks 14.6$\times$ real) rather than a cliff. The E6 monitor does not transfer (33\% LOCO mean FPR vs 2.4\% on v0.9.7). \\
 \hline
 MONITOR-ONLY (E6) & The rolling recurrent-spread detector catches the temporal-collapse mode with AUROC 0.996. At a sensitivity-matched cross-corpus operating point (95\% TPR on the collapse set) it flags 0 of 1160 held-out real frames (0\% LOCO FPR@95\%TPR, approximately 94.8\% realised detection) while every location baseline fails to transfer (KNN-50 60.8\%, Mahalanobis 95.1\%, Relative Mahalanobis 99.7\%); under collapse-unaware percentile calibration it holds 2.41\% cross-corpus LOCO FPR ($N=4$; the original $N=2$ subset gave an optimistic 1.03\%). E7 shows it is a collapse detector, not a universal OOD detector: photometric corruptions evade it (mean AUROC 0.52--0.74 across corruption types). \\
 \hline

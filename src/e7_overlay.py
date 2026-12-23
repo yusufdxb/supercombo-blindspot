@@ -179,15 +179,14 @@ def _write_md(rows, carla_collapsed, collapsed_cells, caught, false_negs, fp_cel
                  f"the output** (max {max(r['n_collapsed'] for r in rows)}/{N_HEADS} heads, "
                  f"vs {carla_collapsed}/{N_HEADS} under CARLA). Two consequences: "
                  "(1) the false-negative question is resolved trivially, there is no "
-                 "collapse to miss; (2) the **silent-collapse failure mode is CARLA / "
-                 "full-sim specific and does NOT reproduce under ImageNet-C corruptions of "
-                 "real frames.** The FP cells above are E6 firing on a recurrent-feature "
+                 "collapse to miss; (2) the **output collapse seen under CARLA does NOT "
+                 "reproduce under ImageNet-C corruptions of real frames.** The FP cells above are E6 firing on a recurrent-feature "
                  "spread shift that is NOT an output collapse, so on this corpus E6's "
                  "firings are decoupled from the collapse mode. **Draft implication:** the "
                  "current E7 wording (E6 fires on corruptions that 'induce the same "
                  "recurrent freeze' as CARLA) overstates the link, because no output "
                  "collapse occurs here; the defensible E7 claim is narrower, the collapse "
-                 "is sim-specific and E6 is collapse-specific (and mostly quiet on real-"
+                 "did not appear under these corruptions and E6 is collapse-specific (and mostly quiet on real-"
                  "frame corruptions).\n")
     else:
         L.append("> Result: every output-collapsed cell is also detected by E6, and E6 "

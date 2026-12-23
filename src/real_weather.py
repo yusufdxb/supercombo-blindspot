@@ -1,7 +1,7 @@
 """E_weather: adverse-weather OOD axis for the supercombo distribution-shift teardown.
 
 Feeds three real comma-3 segments through the pinned v0.9.7 model and measures
-whether real night + headlight-glare footage induces the same silent collapse as
+whether real night + headlight-glare footage induces the same output collapse as
 CARLA synthetic renders.
 
 Segments (all tici, 1928x1208 yuv420p, with liveCalibration -- no intrinsics confound):
@@ -498,20 +498,18 @@ def _write_report(results: dict[str, dict], baseline: dict, carla: dict) -> None
             "The earlier 'high steer + low speed' cause was falsified (EV6 night reaches a "
             "higher peak steer at the same speed without collapsing). The trigger is "
             "UNEXPLAINED; this is an open E6 caveat, a real-segment near-collapse the monitor "
-            "fires on, distinct from the fully silent CARLA case."
+            "fires on, distinct from the CARLA case, where the state stays frozen."
         )
 
     if all_night_no_collapse and not e6_night_fires:
         L += ["",
               "**Bounding conclusion**: real night + headlight/tail-light glare on a "
-              "comma-3 device does not collapse the model (E1: 0 heads, "
-              "E6: does not fire on either night segment). The CARLA collapse signature "
-              "is driven by the synthetic sim-to-real rendering gap, not by real low-light "
-              "or glare conditions that openpilot's training distribution covers. One caveat "
-              "sharpens rather than contradicts this: a single real daytime segment "
+              "comma-3 device does not collapse the model in these two recordings (E1: 0 heads, "
+              "E6: does not fire on either night segment). Two clips do not show how common "
+              "the collapse is on real roads, and what openpilot's training distribution "
+              "covers is not known here. One caveat: a single real daytime segment "
               "intermittently enters a CARLA-like near-zero recurrent attractor (E6 fires, "
-              "trigger unexplained), so the collapse is best described as predominantly "
-              "sim-induced rather than strictly CARLA-only."]
+              "trigger unexplained), so the collapse is not strictly CARLA-only."]
     elif all_night_no_collapse and e6_night_fires:
         L += ["",
               "**Partial finding**: E1 output heads remain active on real night footage "

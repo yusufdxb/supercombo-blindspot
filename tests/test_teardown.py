@@ -19,6 +19,7 @@ from src.teardown import (
     _post,
     e1_collapse_map,
     e2_feature_ood,
+    e3_by_reference,
     e3_confidence,
 )
 
@@ -60,12 +61,44 @@ def test_e2_feature_space_collapses(analysis):
     assert e2["dprime"] > 2.0, e2["dprime"]
 
 
-def test_e3_failure_is_silent(analysis):
+def test_e3_uncertainty_stays_below_the_pooled_p95(analysis):
     real, carla = analysis
     rows = e3_confidence(real, carla)
     assert len(rows) == 3
     # outputs lose ~99% of their activity ...
     assert all(r["out_ratio"] < 0.05 for r in rows), [r["out_ratio"] for r in rows]
-    # ... yet not one CARLA frame's predicted uncertainty leaves the model's
-    # normal real-driving range. The failure is undetectable from the outputs.
+    # ... while no CARLA frame's predicted uncertainty exceeds the p95 of the two
+    # real recordings pooled. This holds for the pooled reference only, see below.
     assert all(r["carla_above_real_p95"] == 0.0 for r in rows)
+
+
+def test_e3_uncertainty_depends_on_the_real_reference():
+    segments = _load_cache(CACHE)
+    rows = e3_by_reference(*(_post(segments[k], WARMUP) for k in ("subaru", "ram", "carla")))
+    got = {(r["head"], r["reference"]): (r["carla_above_p95"], r["carla_above_max"], r["other_above_p95"])
+           for r in rows}
+    assert {r["frames"] for r in rows} == {219}
+    assert got == {
+        ("plan", "Subaru + RAM"): (0, 0, None),
+        ("plan", "Subaru"): (219, 219, 218),
+        ("plan", "RAM"): (0, 0, 0),
+        ("lead", "Subaru + RAM"): (0, 0, None),
+        ("lead", "Subaru"): (219, 219, 219),
+        ("lead", "RAM"): (0, 0, 0),
+        ("desired_curv", "Subaru + RAM"): (0, 0, None),
+        ("desired_curv", "Subaru"): (0, 0, 2),
+        ("desired_curv", "RAM"): (91, 0, 65),
+    }
+
+
+def test_plan_uncertainty_along_the_subaru_blend():
+    z = np.load(CACHE.with_name("e4_collected.npz"))
+    unc = {a: z[f"{a}__plan_std"][WARMUP:].reshape(219, -1).mean(1)
+           for a in ("0.0000", "0.2250", "0.7000", "0.7250", "0.7750", "0.8000", "1.0000")}
+    p95 = np.percentile(unc["0.0000"], 95)
+    above = {a: int((u > p95).sum()) for a, u in unc.items()}
+    assert above["0.2250"] == 172 and above["0.7000"] < 219
+    assert all(above[a] == 219 for a in ("0.7250", "0.7750", "0.8000", "1.0000"))
+    # it barely moves where the outputs freeze
+    assert unc["0.7750"].mean() == pytest.approx(0.562, abs=1e-3)
+    assert unc["0.8000"].mean() == pytest.approx(0.553, abs=1e-3)

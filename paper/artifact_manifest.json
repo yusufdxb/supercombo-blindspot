@@ -11,8 +11,8 @@
     },
     {
       "path": "report/teardown_results.md",
-      "sha256": "849f6ee6186ded9ca73e60a62fe689ca1c4d2ab6e5783490f7c6e651a8e40c61",
-      "bytes": 1497,
+      "sha256": "ef7af0011bda93f5acdc92e7a81a812ff7979693bf129a5f623bdd2519e77955",
+      "bytes": 2461,
       "reproduction_level": "recomputable"
     },
     {
@@ -35,8 +35,8 @@
     },
     {
       "path": "report/teardown_v096_results.md",
-      "sha256": "7f34d69dd6525ff1ff1094c8db99a6332c50e0b238f045ebd8675df4e9f83d06",
-      "bytes": 1450,
+      "sha256": "d5887a2578a33b92568a35d7a8e7a0cd98eb4bb16b2a7ad420c7d1a396b02ab2",
+      "bytes": 2418,
       "reproduction_level": "recomputable"
     },
     {
@@ -59,8 +59,8 @@
     },
     {
       "path": "report/real_weather_results.md",
-      "sha256": "dd54f054ca9fe15d794d8b86fa2c2608978fbdbdac1459f0887880dcee81a08c",
-      "bytes": 8409,
+      "sha256": "1493a909e4b0280c47b0c31bf73c3896a3ecb7710c83791fdc5804fb142936dc",
+      "bytes": 8321,
       "reproduction_level": "recomputable"
     },
     {
@@ -155,8 +155,8 @@
     },
     {
       "path": "report/e7_overlay_results.md",
-      "sha256": "8a37f9a9055c46990416d16be296fa84096894ce3e8b920c882ceda417ac1df6",
-      "bytes": 5682,
+      "sha256": "c917453faac6cb76ce465867a71cbe283306c7fbfa76a5f3486851ed9573db60",
+      "bytes": 5676,
       "reproduction_level": "inspect_only"
     },
     {
@@ -173,8 +173,8 @@
     },
     {
       "path": "report/figures/hero.png",
-      "sha256": "48b1ab89fd206cb39205fea71c3c9e08ff982763120f1ca1acaef27ed80c87d8",
-      "bytes": 289880,
+      "sha256": "75adee808f619ed6891a894319fac5b7ca024020e3e5f870660a06439b7732d7",
+      "bytes": 291714,
       "reproduction_level": "inspect_only"
     },
     {
@@ -191,8 +191,8 @@
     },
     {
       "path": "report/figures/e3_confidence.png",
-      "sha256": "d178610493303ff645d35930e74cc55b09f50b7a85852f01ef9c9ce327a81902",
-      "bytes": 55222,
+      "sha256": "eb373de47511507af3b447bfa745109913c09873472e8d3db2ca2792f9483942",
+      "bytes": 58938,
       "reproduction_level": "inspect_only"
     },
     {

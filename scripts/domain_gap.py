@@ -178,7 +178,7 @@ def main() -> int:
     print(f"  real vs CARLA accel gap : {gap:.3f} m/s^2")
     if is_default:
         print("  CARLA raw sits on the model's zero-input default — supercombo is")
-        print("  effectively blind to clean CARLA imagery. See Part C for whether")
+        print("  close to its zero-input output on clean CARLA imagery. See Part C for whether")
         print("  noise/blur augmentation recovers a response.")
     else:
         print("  CARLA raw is NOT the bare default — the model does respond to sim.")

@@ -396,7 +396,7 @@ def run_demo() -> None:
     # Main title
     fig.text(
         0.5, 0.97,
-        "Does openpilot know when it is blind?  --  E8: Hybrid OOD detector",
+        "E8: Hybrid OOD detector",
         ha="center", va="top", color=CTEXT, fontsize=12, fontweight="bold",
     )
     fig.text(
