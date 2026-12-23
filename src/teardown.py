@@ -10,8 +10,9 @@ experiments and writes a results table + figures.
       does the CARLA cluster collapse (low spread) and separate from the real
       feature distribution? OOD measured inside the model, not in pixels.
   E3  Confidence response  — the model's predicted uncertainties (plan / lead /
-      curvature std). When outputs collapse, does predicted uncertainty rise to
-      flag it, and does it rise *enough* to leave the model's normal range?
+      curvature std). When outputs collapse, does predicted uncertainty rise, and
+      does it leave the range of real driving? The answer depends on the real
+      reference, so it is reported against both cars pooled and against each alone.
 
 Methodology notes (these matter):
   * Each segment is warmed from a fresh recurrent state and the first WARMUP
@@ -140,6 +141,46 @@ def e3_confidence(real: dict, carla: dict) -> list[dict]:
     return rows
 
 
+def e3_by_reference(subaru: dict, ram: dict, carla: dict) -> list[dict]:
+    """CARLA's predicted uncertainty against each car alone and both pooled.
+
+    ``other_above_p95`` counts the real frames of the *other* car that the same
+    limit flags: a limit that flags them too does not single out CARLA.
+    """
+    rows = []
+    for label, key in [("plan", "plan_std"), ("lead", "lead_std"),
+                       ("desired_curv", "desired_curv_std")]:
+        s, r, c = (_flat(d[key]).mean(1) for d in (subaru, ram, carla))
+        for name, ref, other in [("Subaru + RAM", np.concatenate([s, r]), None),
+                                 ("Subaru", s, r), ("RAM", r, s)]:
+            p95 = float(np.percentile(ref, 95))
+            rows.append({
+                "head": label, "reference": name, "frames": len(c),
+                "mean": float(ref.mean()), "p95": p95, "max": float(ref.max()),
+                "carla_mean": float(c.mean()),
+                "carla_above_p95": int((c > p95).sum()),
+                "carla_above_max": int((c > ref.max()).sum()),
+                "other_above_p95": None if other is None else int((other > p95).sum()),
+            })
+    return rows
+
+
+def reference_table(rows: list[dict]) -> list[str]:
+    """Markdown lines for ``e3_by_reference``."""
+    n = rows[0]["frames"]
+    L = ["## E3  by real reference", "",
+         f"The same CARLA frames against each real recording. Counts are of {n} frames. The last "
+         "column is the other car's real frames above the same p95.", "",
+         "| head | real reference | mean | p95 | max | CARLA mean | CARLA above p95 | "
+         "CARLA above max | other car above p95 |", "|---|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        other = "" if r["other_above_p95"] is None else str(r["other_above_p95"])
+        L.append(f"| {r['head']} | {r['reference']} | {r['mean']:.4f} | {r['p95']:.4f} | "
+                 f"{r['max']:.4f} | {r['carla_mean']:.4f} | {r['carla_above_p95']} | "
+                 f"{r['carla_above_max']} | {other} |")
+    return L
+
+
 # --------------------------------------------------------------------------
 # figures
 # --------------------------------------------------------------------------
@@ -208,14 +249,14 @@ def fig_confidence(e3: list[dict]) -> None:
     b1 = ax.bar(x - w / 2, lost, w, color=CARLA_C,
                 label="output activity lost on CARLA")
     b2 = ax.bar(x + w / 2, flagged, w, color=REAL_C,
-                label="CARLA frames the model flags abnormal (uncertainty > real p95)")
+                label="CARLA frames with uncertainty above the p95 of both cars pooled")
     ax.bar_label(b1, fmt="%.1f%%", padding=3, color="#0b0b0b", fontsize=10)
     ax.bar_label(b2, fmt="%.0f%%", padding=3, color="#0b0b0b", fontsize=10)
     ax.set_ylim(0, 112)
     ax.set_xticks(x, heads)
     ax.set_ylabel("percent")
-    ax.set_title("E3  outputs collapse ~99%, the model's uncertainty flags none of it\n"
-                 "silent failure: confidently blind")
+    ax.set_title("E3  outputs lose ~99% of their activity on CARLA\n"
+                 "uncertainty stays below the p95 of Subaru and RAM pooled")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.11), ncol=1,
               facecolor="#f1efe8", edgecolor="#c3c2b7")
     fig.subplots_adjust(bottom=0.24)
@@ -297,6 +338,7 @@ def main(argv: list[str] | None = None) -> int:
     e1 = e1_collapse_map(real, carla)
     e2 = e2_feature_ood(real, carla)
     e3 = e3_confidence(real, carla)
+    by_ref = e3_by_reference(subaru, ram, carla)
 
     print("\n=== E1  OUTPUT COLLAPSE MAP (post-warmup temporal activity) ===")
     print(f"  {'head':<16} {'real':>11} {'CARLA':>11} {'CARLA/real':>11} "
@@ -319,11 +361,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  {r['head']:<14} {100*r['out_ratio']:>12.1f}% {r['unc_real']:>10.4f} "
               f"{r['unc_carla']:>11.4f} {r['unc_ratio']:>10.2f}x "
               f"{100*r['carla_above_real_p95']:>14.0f}%")
+    print("\n".join(["", *reference_table(by_ref)[4:]]))
 
     fig_collapse(e1)
     fig_features(e2)
     fig_confidence(e3)
-    _write_results_md(e1, e2, e3)
+    _write_results_md(e1, e2, e3, by_ref)
     print(f"\nfigures -> {FIG_DIR}/   results -> {RESULTS_MD}")
 
     collapsed = [r["head"] for r in e1 if r["ratio"] < COLLAPSE]
@@ -334,7 +377,7 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-def _write_results_md(e1, e2, e3) -> None:
+def _write_results_md(e1, e2, e3, by_ref) -> None:
     L = ["# Teardown results", "",
          f"Real: Subaru + RAM segments (320 frames captured, {WARMUP} warmup discarded; "
          f"319 stored after pair-processing, 219 analysis frames). "
@@ -358,6 +401,7 @@ def _write_results_md(e1, e2, e3) -> None:
         L.append(f"| {r['head']} | {100*r['out_ratio']:.1f}% | {r['unc_real']:.4f} | "
                  f"{r['unc_carla']:.4f} | {r['unc_ratio']:.2f}x | "
                  f"{100*r['carla_above_real_p95']:.0f}% |")
+    L += ["", *reference_table(by_ref)]
     RESULTS_MD.parent.mkdir(parents=True, exist_ok=True)
     RESULTS_MD.write_text("\n".join(L) + "\n")
 

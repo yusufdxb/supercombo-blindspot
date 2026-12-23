@@ -179,7 +179,7 @@ def make_figure(out: Path = FIG_OUT) -> Path:
     corr = [r["corruption_auroc"] for r in rows]
 
     fig, (axA, axB, axC) = plt.subplots(1, 3, figsize=(15, 4.6))
-    fig.suptitle("Does openpilot know when it is blind?   E8: PCA-Mahalanobis fixes the per-vehicle hybrid",
+    fig.suptitle("E8: PCA-Mahalanobis fixes the per-vehicle hybrid",
                  color=INK, fontsize=13.5, y=1.02)
 
     # (a) the tradeoff: FPR and corruption AUROC vs PCA dimensionality

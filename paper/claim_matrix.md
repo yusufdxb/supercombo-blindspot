@@ -10,7 +10,7 @@ and peer review are Open.
 | C1 | v0.9.7 acceleration parity: 1,159/1,159 frames within +/-0.5 m/s2, median absolute delta 0.0409 m/s2 | `report/parity_results.md`, `src/run_parity.py` | External inputs required | Task-specific tolerance parity, not bitwise equality |
 | C2 | Eight of ten v0.9.7 heads retain less than 1% of real temporal activity on CARLA | `report/teardown_results.md`, `report/teardown_collected.npz` | Recomputed | One model version and CARLA corpus |
 | C3 | Recurrent spread contracts to approximately 0.00001 times the real spread | `report/teardown_results.md` | Recomputed | Metric-specific observation, not a causal mechanism |
-| C4 | Zero of 219 CARLA frames exceed real p95 on the three monitored uncertainty channels | `report/teardown_results.md` | Recomputed | Does not cover every model or system output |
+| C4 | Zero of 219 CARLA frames exceed the p95 of Subaru and RAM pooled on the three monitored uncertainty channels; against the Subaru alone, plan and lead exceed its maximum on all 219 | `report/teardown_results.md` | Recomputed | Does not cover every model or system output |
 | C5 | Subaru overlay transition width is 0.015 | `report/e4_results.md`, `report/e4_collected.npz` | Recomputed | Double-exposure overlay, not a content-preserving morph |
 | C6 | RAM overlay transition width is 0.274 and warning headroom is negative | `report/e4_ram_results.md` | Inspect only | Large activation cache is not distributed |
 | C7 | Selected probes place contraction downstream of the encoder | `report/e5_results.md`, `report/e5_submodule_results.md` | Inspect only | Partial localization; mu-versus-sigma ambiguity remains |

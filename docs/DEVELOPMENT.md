@@ -15,7 +15,7 @@ re-derives every E1 / E2 / E3 / E4 table and figure from the committed output ca
 (`report/teardown_collected.npz`, `report/e4_collected.npz`).
 
 **Verification from a fresh clone.** The CPU suite runs against the committed caches and needs no
-model, no CARLA, and no GPU. Measured on Python 3.10: `317 passed, 27 skipped, 7 deselected`, where
+model, no CARLA, and no GPU. Measured on Python 3.10: `319 passed, 27 skipped, 7 deselected`, where
 the skips are the GPU/CARLA collection paths and the deselections are the `slow` marker set in
 `pytest.ini`.
 
@@ -84,6 +84,15 @@ python -m src.conformal_results && python -m src.lead_time          # conformal 
 | `paper/manuscript.md` | manuscript source; not submitted |
 | [full writeup (PDF)](https://yusufdxb.github.io/papers/silent-collapse-distribution-shift-teardown.pdf) | rendered writeup, hosted on the portfolio site |
 
+## Figure notes
+
+- `report/figures/e8_demo.png` and its copy in `report/figures_print/`: on 23 December 2026 the heading was
+  replaced by editing the pixels of the title strip, because the figure's input cache (`report/e7_collected.npz`) is
+  not in the repository. Bars, curves, axes and values are untouched. `src/e8_pca_hybrid.py` carries the new heading
+  for the next full redraw.
+- `e3_confidence.png`, `e3_confidence_v096.png` and `hero.png` in both folders were redrawn on the same day from the
+  committed data, with corrected labels and the same values.
+
 ## Environment
 
 openpilot **v0.9.7** (`supercombo.onnx`, 51 MB, from the v0.9.7 tag) and **v0.9.6** (upgrade
@@ -96,3 +105,25 @@ thereafter ~2 ms/frame.
 openpilot and `supercombo` are the property of comma.ai and are vendored here under their respective
 terms for parity-reference purposes only. This is independent research, not affiliated with or
 endorsed by comma.ai.
+
+## Quick start and code map
+
+```bash
+pip install -r requirements-ci.txt matplotlib
+python -m src.teardown      # output collapse, latent and uncertainty tables and figures, from the committed cache
+python -m src.e4_interp     # real-to-CARLA blend sweep, from its cache
+python -m pytest -q         # unit tests plus regression tests
+```
+
+No model, CARLA or GPU is needed. The full end-to-end run is in [docs/DEVELOPMENT.md](DEVELOPMENT.md#reproducibility) and [REPRODUCE.md](../REPRODUCE.md).
+
+- `src/state.py`, `src/parser.py`: parity-controlled `supercombo` inference and recurrent state.
+- `src/teardown.py`, `src/e4_interp.py`: the collapse teardown and the real-to-CARLA blend sweep.
+- `src/scenario.py`: the CARLA harness, kept as the control that exposed the result.
+- `deploy/cpp/`: portable C++17 version of the monitor with a latency microbenchmark.
+- Full layout: [docs/DEVELOPMENT.md](DEVELOPMENT.md#repository-layout).
+
+- Reimplements openpilot v0.9.7 `supercombo` inference, parity-checked against comma's reference output.
+- Compares real comma footage with CARLA renders, instrumenting every output.
+- Monitors the rolling spread of the 512-D recurrent state as an external collapse detector.
+- Repeats the study on v0.9.6, real night footage and ImageNet-C corruptions.

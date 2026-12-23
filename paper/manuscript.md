@@ -1,8 +1,10 @@
-# Silent Collapse: A Distribution-Shift Teardown of a Production Driving Model and a Zero-Retraining Recurrent-State Monitor
+# Output Collapse on Simulated Input: A Distribution-Shift Teardown of openpilot's Driving Model and a Recurrent-State Monitor
 
 **Yusuf Guenena**
 Wayne State University
 Code and data: https://github.com/yusufdxb/supercombo-blindspot
+
+*Revised 23 December 2026: the statements about the model's exported uncertainty are corrected, see Section 10.*
 
 *Technical report. A bounded single-system case study, not a peer-reviewed submission; the scope and
 limitations are stated explicitly and should be read as binding on every claim below.*
@@ -18,10 +20,12 @@ describe that historical version rather than the software running on the fleet t
 reference acceleration output within +/-0.5 m/s^2 on all 1,159 evaluated real-footage frames
 (median absolute delta 0.0409 m/s^2). On CARLA-rendered clean roads, 8 of 10 tracked output readouts retain
 less than 1% of their real-driving temporal activity and the 512-D recurrent feature contracts to
-about 1e-5 of its real spread. The monitored exported uncertainty channels increase by only 1.20x
-to 1.84x, and 0 of 219 CARLA analysis frames exceed their real-driving 95th-percentile thresholds.
-Thus none of the three monitored exported uncertainty channels provides a reliable alert for
-this collapse, although the recurrent state retains a detectable internal signature. We tested those
+about 1e-5 of its real spread. The three monitored exported uncertainty channels increase by 1.20x
+to 1.84x relative to the two real recordings pooled. Against the two real recordings pooled (a Subaru and a RAM), 0 of 219 CARLA analysis frames exceed
+their 95th-percentile thresholds; against the Subaru alone, plan and lead uncertainty exceed that car's
+maximum on all 219 frames. The Subaru's own thresholds would also flag 218 and 219 of 219 real RAM frames on
+those channels, so none of the three provided a threshold that separated CARLA from real driving in both cars,
+although the recurrent state retains a detectable internal signature. We tested those
 exported channels, not every possible output-side monitor: an online output-activity or output-spread
 statistic is an obvious untested baseline, and our own retrospective activity metric detects the
 collapse, so this is a result about the model's shipped uncertainty outputs rather than about
@@ -44,45 +48,42 @@ source-dependent, positive on Subaru and absent on RAM.
 The result is deliberately bounded. No ImageNet-C corruption reproduces the CARLA output-collapse
 criterion, and the monitor is near chance on many photometric corruptions. The immediately preceding
 v0.9.6 model fails under the same shift through output amplification rather than a freeze, and the
-v0.9.7 monitor does not transfer to it. Real night and glare sequences do not induce the collapse.
-The evidence supports a single-model silent-failure measurement and a collapse-specific internal-state
+v0.9.7 monitor does not transfer to it. The two real night and glare sequences tested do not induce the collapse.
+The evidence supports a single-model measurement of output collapse on simulated input and a collapse-specific internal-state
 monitor, not a universal OOD detector or a deployment-ready safety mechanism.
 
 ---
 
 ## 1. Introduction
 
-Most Level-2 and autonomous-driving programs validate their driving policy largely in simulation,
-because simulation is a primary setting in which rare and dangerous scenarios can be exercised at
+Driving policies are often tested in simulation, because simulation is a primary setting in which rare and dangerous scenarios can be exercised at
 scale and at low cost. The validity of that practice rests on an assumption that is rarely tested
 directly in the literature we surveyed: that the shipped model under test behaves on rendered input the
 way it behaves on real input, or, failing that, that it fails loudly enough for the test harness
 or a downstream safety monitor to notice. If a model can be shown a simulated scene and quietly
 stop doing its job while every output it emits still looks plausible, then a passing simulation is
-not evidence that the model works. It is evidence that the model produced a safe-looking default,
-and the two are indistinguishable from the outside.
+not evidence that the model works. It may only show that the model produced a safe-looking default, and a test that looks at plausibility alone cannot tell the two apart.
 
 We test that assumption on a single deployed model, openpilot v0.9.7 supercombo, the end-to-end
-network in comma's shipped openpilot driver-assistance system (Chen et al. 2022), and we find the dangerous answer. On
+network in comma's shipped openpilot driver-assistance system (Chen et al. 2022), and on this input it does not hold. On
 CARLA-rendered clean roads, 8 of 10 of the model's tracked output readouts collapse to under 1% of their
 real-driving temporal activity, and the 512-D recurrent state that threads the model's memory
-across frames freezes to roughly 1e-5 of its real spread. Yet the model's own predictive-uncertainty
-heads rise only 1.20x to 1.84x, and not one out-of-distribution frame, 0 of 219, exceeds the
-95th-percentile uncertainty the model exhibits in real driving. The failure is silent at the exported output level: the planning trajectory, the acceleration
-command, and the lane and lead geometry all go dark, but the exported uncertainty channel a safety
-case would watch to catch exactly that event stays quiet. Crucially, this is a property of the
-model's exported signals, not of the model's internal state: as the monitor experiment
-(Section 5.6) shows, the recurrent feature does carry an OOD signal, but none of the
-exported uncertainty heads surface it.
+across frames freezes to roughly 1e-5 of its real spread. The model's own predictive-uncertainty
+heads rise 1.20x to 1.84x relative to the two real recordings pooled. Whether that counts as a warning depends on the reference. Against the Subaru and RAM
+recordings pooled, 0 of 219 CARLA frames exceed the 95th percentile on any of the three heads. Against the Subaru
+alone, plan and lead uncertainty exceed that car's maximum on all 219. The planning trajectory, the acceleration
+command, and the lane and lead geometry go nearly constant, while plan and lead uncertainty
+stay inside the range of the RAM's real driving, so a limit set on one car does not carry over to the other. The
+monitor experiment (Section 5.6) shows that the recurrent feature carries an OOD signal whose calibration
+carries over better.
 
 The failure mode this exposes is not hypothetical. Phantom braking under distribution shift, the
 model commanding a deceleration for an obstacle that is not there, is a known and user-reported
 failure of the shipped openpilot stack, documented in the project's own issue tracker (commaai
-issue #20704). We cite that report as motivation only; we make no causal claim linking the silent
+issue #20704). We cite that report as motivation only; we make no causal claim linking the output
 collapse we measure in simulation to any specific field braking event. The point it grounds is
 narrower and sufficient: outputs that look calm in simulation can come from a model whose outputs have
-gone near-constant rather than from a model responding to the scene, and the exported uncertainty signals
-a downstream safety case would trust are precisely the ones that stay flat when that happens. We did not
+gone near-constant rather than from a model responding to the scene, and the exported uncertainty signals did not provide one limit that shows this for both cars. We did not
 evaluate any simulation pass/fail criterion, so this is a statement about what the exported signals do and
 do not reveal, not a demonstration that a specific sim-validation suite would be fooled. That is the gap.
 
@@ -102,9 +103,9 @@ parity-controlled reimplementation of openpilot v0.9.7 supercombo inference, ver
 +/-0.5 m/s^2 of comma's reference output on 100% of 1159 real frames (median absolute delta
 0.0409 m/s^2), including two non-obvious correctness details (recurrent-state threading and
 unnormalized YUV input) that a faithful reimplementation must get right. Second, an empirical
-demonstration of silent failure under visual distribution shift on this model: simultaneous
-output-head collapse, recurrent-feature freeze, and a non-responsive uncertainty channel, with
-0 of 219 OOD frames exceeding the model's real-driving uncertainty p95. Third, a characterization
+demonstration of output collapse under visual distribution shift on this model: simultaneous
+output-head collapse, recurrent-feature freeze, and an uncertainty rise that stays below the pooled real p95 on
+all 219 CARLA frames, yet exceeds the Subaru recording's maximum on all 219 for plan and lead. Third, a characterization
 of the collapse as a hard cliff on the Subaru source (transition width 0.015) whose shape is
 segment-dependent (a gradient of width 0.274 on the RAM source), localized downstream of the
 vision encoder in the recurrent summarizer and action-block feedback path (a partial localization;
@@ -142,7 +143,7 @@ leaderboard this paper ranks on. We run Mahalanobis, relative Mahalanobis, and K
 on the same 512-D feature our monitor reads. The honest result, developed in Section 5.6, is that
 KNN-50 ties our monitor on single-corpus separation (AUROC 1.000); the distinguishing axis is
 cross-corpus calibration, where all three location-based scores hit 100% leave-one-corpus-out FPR.
-MSP and Energy are output-side scores on a model whose output channel Section 5.3 shows is silent,
+MSP and Energy are scores on a classifier's softmax or logits, which supercombo's regression heads do not provide,
 and ViM requires a classifier weight matrix that supercombo's multi-head regression outputs do not
 provide; these three are structurally inapplicable, and we name and excuse them rather than omit
 them.
@@ -157,7 +158,7 @@ not a shipped end-to-end driver) and in evidence basis (a theoretical guarantee,
 calibration). Filos et al. 2020 is the canonical framing of distribution shift for autonomous
 vehicles, and the SelfOracle line (Stocco et al. 2020) and its uncertainty-quantification successor
 (Grewal, Tonella, and Stocco 2024) build misbehaviour predictors on the assumption that the model's
-confidence signal is informative; Section 5.3 is the contrary finding for this model. A 2025 review
+confidence signal is informative; Section 5.3 finds that for this model the exported uncertainty is informative only relative to the recording that sets the limit. A 2025 review
 frames OOD detection explicitly as safety-case evidence (Hodge et al. 2025), which is the niche
 this work speaks to. Yuhas and Easwaran 2023 co-design an OOD detector with an autonomous-emergency-
 braking risk and resource model, making the system-level tradeoff explicit. Sämann and Groß 2021
@@ -191,10 +192,9 @@ regression heads lack; we name and excuse it rather than run it.
 Openpilot-Deepdive (Chen et al. 2022), a static input, output, and architecture analysis plus a
 reimplementation; this paper extends that static teardown to a runtime distribution-shift teardown.
 The directed-falsification line on openpilot is von Stein and Elbaum (ASE 2022), which generates
-adversarial inputs that violate stated properties; it is related testing work and motivation, not a
-silent-collapse or recurrent-state-monitor study. A recent adversarial study (arXiv:2505.11532)
+adversarial inputs that violate stated properties; it is related testing work and motivation, not an output-collapse or recurrent-state-monitor study. A recent adversarial study (arXiv:2505.11532)
 targets supercombo with deliberate perturbations and input-level defenses, a different failure mode
-(adversarial attack, not sim-rendered silent collapse) with no recurrent-state monitor.
+(adversarial attack, not output collapse on rendered input) with no recurrent-state monitor.
 
 **Simulation testing of driving DNNs and corruption robustness.** The DeepRoad line uses
 metamorphic and generative test synthesis: DeepTest (Tian et al. 2018) produces transformed driving
@@ -203,7 +203,7 @@ scene under new weather and checks for consistent behavior, and MarMot (Ayerdi e
 metamorphic relations at runtime. These methods generate or transform driving scenes and test the
 model for consistent behavior, implicitly treating the generated input as a valid scene the model
 should handle; this paper inverts that premise by showing the simulated input can itself be out of
-distribution to the model, which undercuts coverage claims built on sim-based testing.
+distribution to the model, which is a caution for coverage claims built on sim-based testing.
 ImageNet-C (Hendrycks and Dietterich 2019) is the corruption-robustness yardstick we use as the
 bounding OOD axis in Section 5.7, with Cityscapes-C (Michaelis et al. 2019) as its AV extension, and
 CARLA (Dosovitskiy et al. 2017) is the simulator that supplies the primary OOD axis.
@@ -212,42 +212,41 @@ CARLA (Dosovitskiy et al. 2017) is the simulator that supplies the primary OOD a
 
 ## 3. Threat Model
 
-A safety case for a shipped driving model leans on a small set of runtime defenses, and the finding
-of this paper is that the specific failure mode it documents defeats exactly those defenses, silently
-and simultaneously. We define the threat precisely, walk through why each standard defense misses it,
+A safety case for a shipped driving model leans on a small set of runtime defenses, and the failure mode
+documented here is hard for several of them to catch. We define the threat precisely, walk through how each
+standard defense would respond,
 and position the proposed monitor as a cheap complementary layer rather than a replacement for any of
 them.
 
 **The threat.** A shipped driving model is deployed in a visually shifted context: a rendered
-simulator, an unfamiliar geography, a degraded or unusual sensor condition. Under sufficient shift,
-three things happen at once and without warning. The output heads collapse to a plausible, nearly
-constant signal; the recurrent state that carries the model's temporal memory freezes; and the
-model's own predictive-uncertainty channel does not rise. The danger is not that the model is wrong,
-which a safety case expects and plans for, but that it is wrong while every signal available on the
-model's output side says it is fine.
+simulator, an unfamiliar geography, a degraded or unusual sensor condition. The rendered simulator is the only
+one found to cause a sustained failure here, and most others were not tested. Under it, three things happen together. The output heads collapse to a
+plausible, nearly constant signal; the recurrent state that carries the model's temporal memory freezes; and the
+model's own predictive uncertainty rises by 1.20x to 1.84x relative to the two real recordings pooled, which stays inside the range of two real recordings
+pooled. The concern is a model whose outputs stop following the scene while a limit set on that pooled range does
+not trip.
 
-**Why uncertainty-head monitoring misses it.** The most direct defense is to threshold the model's
-own predictive uncertainty: if the model says it is unsure, intervene. On this model that defense
-never fires. Under the collapse, predictive uncertainty rises only 1.20x to 1.84x across the
-monitored heads, and 0 of 219 OOD frames exceeds the 95th-percentile uncertainty the model exhibits
-in real driving (Section 5.3). A threshold calibrated on real driving, which is the only honest way
-to set it, never trips. This directly contradicts the SelfOracle and uncertainty-quantification line,
-which builds misbehaviour predictors on the premise that the confidence signal carries the
-information.
+**Why uncertainty-head monitoring can miss it.** The most direct defense is to threshold the model's
+own predictive uncertainty: if the model says it is unsure, intervene. On this model the
+result depends on the recording that sets the threshold (Section 5.3). Calibrated on the Subaru and RAM recordings
+pooled, or on the RAM alone, the plan and lead thresholds trip on 0 of 219 CARLA frames. Calibrated on the Subaru
+alone they trip on all 219, and also on 218 and 219 of 219 real RAM frames. For this model and these channels, that
+limits the premise of the SelfOracle and uncertainty-quantification line, which builds misbehaviour predictors on
+the confidence signal: the signal carries information, but the threshold did not transfer.
 
-**Why output-plausibility and temporal-jitter monitors miss it.** A second defense checks that the
+**Why output-plausibility and temporal-jitter monitors would likely miss it.** A second defense checks that the
 model's outputs are physically plausible: bounded acceleration, feasible curvature, a sane plan. The
 collapsed outputs are near-constant and in-range, so a bounds check of this kind has nothing to trip on,
 though we did not implement a specific plausibility monitor or test whether a production stack would
 accept these outputs. The plan head retains 0.6% of its real activity and
 the acceleration head 0.4%, so the model emits a smooth, near-constant trajectory that reads as a
-benign, stationary scene, and a plausibility check passes it. A third defense watches for temporal
+benign, stationary scene, and a plausibility check would have nothing to flag. A third defense watches for temporal
 jitter or output disagreement as a sign of instability. The freeze produces the opposite of jitter:
 a frozen output has lower temporal variance than an active one, so a jitter monitor reads the collapse
 as increased stability, the very thing it is built to reward. (These are structural arguments from the
 measured activity ratios, not separate experiments.)
 
-**Why same-architecture ensembles and input-quality checks miss it.** A fourth defense runs an
+**Why same-architecture ensembles and input-quality checks may miss it.** A fourth defense runs an
 ensemble and flags disagreement. Section 5.5 localizes the collapse downstream of the vision encoder,
 in a path every instance of the same architecture shares, which suggests an ensemble of identically
 trained copies would be correlated rather than disagreeing. We did not test this: correlated ensemble
@@ -256,8 +255,7 @@ CARLA-clean renders are typically sharper and less noisy than real road footage,
 screen would rate the simulated input as good, not anomalous. (Structural arguments, not new experiments.)
 
 **The complementary signal.** The defenses above all read the output side or the input side. The
-finding that makes a complement possible is that the model's own recurrent features carry the OOD
-signal its outputs do not surface. The proposed monitor (Section 5.6) is a complement, not a
+finding that makes a complement possible is that the model's own recurrent features carry an OOD signal whose calibration held across the real recordings, which that of the exported uncertainty did not. The proposed monitor (Section 5.6) is a complement, not a
 replacement: it is one O(d) statistic computed from a forward pass that already runs, it requires no
 retraining and no architecture change, and it is calibrated against a real-driving false-positive rate
 rather than against simulated negatives. It is also bounded, and we state the bounds here so they
@@ -387,8 +385,7 @@ omission.
 ## 5. Experiments and Results
 
 The experiments unfold in the order the argument requires: parity establishes trust (Section 4),
-collapse establishes the phenomenon (E1), the freeze and the silent uncertainty channel establish the
-gap (E2, E3), the cliff sweep characterizes the shape (E4), the layer probe localizes the mechanism
+collapse establishes the phenomenon (E1), the freeze and the uncertainty comparison establish the gap (E2, E3), the cliff sweep characterizes the shape (E4), the layer probe localizes the mechanism
 (E5), the monitor and baselines deliver the solution (E6), and the corruption sweep bounds the scope
 (E7).
 
@@ -420,31 +417,39 @@ the real-driving states at 87.9% in-sample balanced classification accuracy alon
 centroid-difference direction (d' = 2.19). Both the direction and the threshold are fitted and
 evaluated on the same samples, so this is a descriptive in-sample separation statistic, not a held-out
 generalization estimate, and 87.9% accuracy is not linear separability. It indicates that the recurrent
-state carries an out-of-distribution signal even while the output heads are dark; the held-out evidence
+state carries an out-of-distribution signal even while the output heads are nearly constant; the held-out evidence
 for that signal is the leave-one-corpus-out detection analysis of Section 5.6, not this number. This is the signal the monitor of Section 5.6 reads. It also previews the mechanism
 that explains the Mahalanobis failure in Section 5.6: the frozen vector lands near the high-density
 center of the in-distribution Gaussian, so a distance-from-mean score reads it as in-distribution.
 Figure E2 shows the projected feature space with the CARLA freeze point.
 
-### 5.3 E3: Uncertainty silence
+### 5.3 E3: Uncertainty response
 
 This is the safety-relevant centerpiece. For three representative heads we report, side by side, the
 fraction of output activity retained on CARLA, the ratio of CARLA to real predictive uncertainty, and
-the fraction of the 219 CARLA frames that exceed the real-driving 95th-percentile uncertainty for that
-head. The plan head retains 0.6% of its activity while its uncertainty rises 1.35x; the lead head
+the fraction of the 219 CARLA frames that exceed the 95th-percentile uncertainty of the two real recordings pooled for that head. The plan head retains 0.6% of its activity while its uncertainty rises 1.35x; the lead head
 retains 0.4% at 1.20x; the desired_curv head retains 0.2% at 1.84x. In all three cases, 0 of 219 CARLA
-frames exceeds the real-driving p95. The outputs lose roughly 99.5% of their activity, but the
-uncertainty channel barely moves and never crosses the threshold a real-calibrated monitor would set.
+frames exceeds the pooled real p95. The outputs lose roughly 99.5% of their activity, but the
+uncertainty does not cross a threshold calibrated on the pooled recordings.
+
+The pooled comparison hides a difference between the cars. Mean plan uncertainty is 0.325 on the Subaru, 0.495 on
+the RAM, and 0.552 on CARLA. Against the RAM alone, mean lead uncertainty on CARLA is lower, at 0.90x. Against the Subaru alone, plan and lead uncertainty exceed not only the p95 but the
+maximum of that recording on all 219 CARLA frames, while curvature uncertainty exceeds its p95 on none. Against
+the RAM alone, plan and lead exceed the p95 on none and curvature on 91. The same limits applied to the other
+car's real frames show why this does not make a monitor: the Subaru p95 flags 218 (plan) and 219 (lead) of 219 real
+RAM frames, and the RAM p95 for curvature flags 65 of 219 real Subaru frames. The exported uncertainty therefore
+does respond to CARLA relative to one car, but for plan and lead it stays inside the range of the other car's real
+driving.
 
 The implication is the gap this paper turns on. A safety monitor that thresholds the model's own
-exported uncertainty, calibrated on real driving, never fires under the collapse, because nothing
-on the model's output side flags it. We state this strictly as an empirical finding about
-supercombo v0.9.7's exported uncertainty heads under CARLA input: those heads stay quiet. This
+exported uncertainty needs a limit that holds across vehicles, and in these two recordings no p95 limit taken from
+one car separated CARLA from the other car's real driving. We state this strictly as an empirical finding about
+supercombo v0.9.7's exported uncertainty heads under CARLA input, with two real recordings. This
 is not a claim that the model has no internal OOD signal; E6 demonstrates that the recurrent
 feature does carry such a signal. The claim is the narrower, precise one: the exported
 uncertainty channel is not a reliable OOD monitor for this collapse. We draw no causal line
-from this finding to any field phantom-braking incident. Figure E3 plots the uncertainty distributions for real and CARLA frames
-against the real-driving p95 line, making the silence visually unambiguous.
+from this finding to any field phantom-braking incident. Figure E3 plots the output activity lost on CARLA next to the share of
+CARLA frames above the pooled real p95.
 
 ### 5.4 E4: Cliff characterization and segment dependence
 
@@ -453,8 +458,7 @@ To characterize the shape of the collapse, we sweep the pixel-space alpha-blend 
 activity first balloons to 6.32x of the real baseline at alpha=0.425, a thrash driven by the
 ghosted-input interference of the half-blended frame, and then collapses through a hard cliff, falling
 from 0.9x to 0.1x of real activity over the narrow alpha band 0.784 to 0.799, a transition width of
-0.015. The feature spread crashes from 0.25 to 0.00 by about alpha=0.78. Through the entire transition
-the predictive uncertainty never spikes, consistent with E3.
+0.015. The feature spread crashes from 0.25 to 0.00 by about alpha=0.78. Plan uncertainty rises early in the sweep, from 0.325 at alpha=0 to 0.591 at alpha=0.400, then stays between 0.534 and 0.591. It barely changes at the cliff (0.562 to 0.553), and from alpha=0.725 on every frame lies above the p95 of the Subaru source.
 
 The cliff shape is segment-dependent, and this is a bound on the early-warning headroom the monitor
 exploits. On the RAM source the same sweep produces a gradient, not a cliff: output activity falls from
@@ -501,7 +505,7 @@ a complete mechanistic account. Figures E5a and E5b show the per-stage and per-s
 
 ### 5.6 E6: Monitor detection and baseline comparison
 
-We now test whether the signal the outputs hide is recoverable from the recurrent feature, and how a
+We now test whether the recurrent feature yields a signal that calibrates across recordings, and how a
 second-order monitor of that feature compares to the location-based scores one would default to.
 
 The threshold-free comparison is at alpha=1.0 (full CARLA shift), on the in-distribution set of subaru
@@ -599,7 +603,7 @@ calibration, not as outperforming baselines.
 ### 5.7 E7: Corruption sweep (two-way bound)
 
 The final experiment bounds the contribution in both directions: it bounds the failure mode (is the
-silent collapse a general model-robustness failure, or sim-specific?) and it bounds the monitor (is the
+output collapse a general model-robustness failure, or sim-specific?) and it bounds the monitor (is the
 monitor a general OOD detector, or collapse-specific?). We apply the 15 ImageNet-C corruptions at 5
 severities each to the real Subaru frames (in raw RGB, before YUV conversion), re-run supercombo with the
 correct recurrent-state handling on each corrupted sequence, and evaluate the monitor and the baselines,
@@ -632,14 +636,12 @@ flag held-out real driving, so their high corruption fire rates are not calibrat
 only on the heaviest noise and frost. None of the baselines calibrates cross-corpus to the operating point
 the monitor holds (2.41% LOCO over N=4 corpora, 0% at the sensitivity-matched operating point).
 
-**Synthesis.** The corruption sweep narrows the contribution precisely. The silent collapse did not
-reproduce under any of the 15 ImageNet-C photometric and blur corruption families at any of the 5
+**Synthesis.** The corruption sweep narrows the contribution precisely. The output collapse did not reproduce under any of the 15 ImageNet-C photometric and blur corruption families at any of the 5
 severities, which is a bound over the corruptions tested rather than a demonstration that it is not a
 general model-robustness failure.
 The cell-for-cell overlay shows the monitor is not a general corruption detector. The contribution is a
-targeted monitor for the specific silent-collapse mode observed under CARLA input at about a 2.4% real-driving
-FPR (N=4 corpora; the initial N=2 estimate of 1% was optimistic), where exported uncertainty remains
-silent and the tested location-based scores do not calibrate across real corpora. We do not claim the
+targeted monitor for the specific output-collapse mode observed under CARLA input at about a 2.4% real-driving
+FPR (N=4 corpora; the initial N=2 estimate of 1% was optimistic), where a pooled uncertainty limit does not trip and the tested location-based scores do not calibrate across real corpora. We do not claim the
 monitor generalizes beyond CARLA as a collapse detector, because no clean non-CARLA output collapse was induced
 for it to have caught; the one real-segment near-collapse we did find (Section 5.8) has an unexplained trigger. Figures E7a, E7b, and E7c give the AUROC heatmap, the severity sweep, and the
 cell-for-cell collapse-versus-detection overlay.
@@ -650,9 +652,9 @@ cell-for-cell collapse-versus-detection overlay.
 
 Two probes test whether the finding and the monitor extend beyond one model and one synthetic axis. Both bound the contribution rather than broaden it.
 
-**A second shipped model (openpilot v0.9.6).** We ported the harness to v0.9.6 supercombo, the immediately preceding release, whose input and output contract is identical to v0.9.7 apart from two navigation inputs that are zeroed at the stock no-navigation operating point. Parity holds: v0.9.6 matches comma's own v0.9.6 reference within +/-0.5 m/s^2 on 100% of 560 frames (median absolute delta 0.034), with the frame alignment corroborated by a tight-metric offset sweep rather than by the saturating +/-0.5 criterion alone. On the same CARLA frames, v0.9.6 does not reproduce the silent collapse. Only 1 of 10 tracked readouts collapses, versus 8 of 10 for v0.9.7, and the alpha-blend sweep has the opposite shape: a gradient in which output activity peaks at 14.6x the real baseline near alpha=0.4 and remains 3.3x at full CARLA, rather than cliff-collapsing toward zero. The recurrent feature still separates cleanly from real input (spread ratio 0.44, d-prime 6.8, 100% in-sample centroid-direction accuracy) while the exported uncertainty heads stay flat, so v0.9.6's exported uncertainty is also blind to the shift even though its internal feature space is maximally discriminative, but its output-space failure is chaotic amplification rather than a freeze. Calibrated on v0.9.6, the monitor does not transfer across corpora: leave-one-corpus-out mean FPR is 33% on the subaru-ram pair (versus 1.03% for v0.9.7 on the same pair, and 2.41% for v0.9.7 over N=4 corpora). Adjacent shipped versions can therefore fail out-of-distribution in qualitatively different ways, and neither the collapse signature nor the monitor is assumed to carry across them.
+**A second shipped model (openpilot v0.9.6).** We ported the harness to v0.9.6 supercombo, the immediately preceding release, whose input and output contract is identical to v0.9.7 apart from two navigation inputs that are zeroed at the stock no-navigation operating point. Parity holds: v0.9.6 matches comma's own v0.9.6 reference within +/-0.5 m/s^2 on 100% of 560 frames (median absolute delta 0.034), with the frame alignment corroborated by a tight-metric offset sweep rather than by the saturating +/-0.5 criterion alone. On the same CARLA frames, v0.9.6 does not reproduce the output collapse. Only 1 of 10 tracked readouts collapses, versus 8 of 10 for v0.9.7, and the alpha-blend sweep has the opposite shape: a gradient in which output activity peaks at 14.6x the real baseline near alpha=0.4 and remains 3.3x at full CARLA, rather than cliff-collapsing toward zero. The recurrent feature still separates cleanly from real input (spread ratio 0.44, d-prime 6.8, 100% in-sample centroid-direction accuracy) while the exported uncertainty again depends on the reference: 0 of 219 CARLA frames exceed the pooled p95 for plan and lead and 30 of 219 (14%) for curvature, whereas plan and lead exceed the Subaru recording's maximum on all 219. Its output-space failure is chaotic amplification rather than a freeze. Calibrated on v0.9.6, the monitor does not transfer across corpora: leave-one-corpus-out mean FPR is 33% on the subaru-ram pair (versus 1.03% for v0.9.7 on the same pair, and 2.41% for v0.9.7 over N=4 corpora). Adjacent shipped versions can therefore fail out-of-distribution in qualitatively different ways, and neither the collapse signature nor the monitor is assumed to carry across them.
 
-**A real adverse-weather axis.** To separate the collapse from CARLA rendering, we fed three real comma-3 segments at matched fcam intrinsics through v0.9.7: two night segments with oncoming-headlight and tail-light or sign glare, and a daytime-dry control. Real night and glare do not collapse the model. Both night segments collapse 0 of 10 readouts (versus 8 of 10 under CARLA) and the monitor fires on 0% of their frames (versus 100% under CARLA), so the collapse did not reproduce on these two real low-light and glare sequences. Two non-collapsing clips do not establish how prevalent the mode is, and we make no claim about what is or is not inside openpilot's undisclosed training distribution. One caveat sharpens this without overturning it: the daytime-dry control intermittently enters a near-zero recurrent attractor that resembles the CARLA collapse, with the output heads suppressed in that regime and the monitor firing on 60.34% of analyzed frames, on clean correctly-warped input. The trigger is unexplained, and an initial steer-and-speed hypothesis was falsified because a night segment reaches a higher peak steer at the same speed without collapsing. A non-CARLA near-collapse therefore exists on real footage and the monitor fires on it, but its cause is open and the night-and-glare axis specifically does not induce the collapse.
+**A real adverse-weather axis.** To separate the collapse from CARLA rendering, we fed three real comma-3 segments at matched fcam intrinsics through v0.9.7: two night segments with oncoming-headlight and tail-light or sign glare, and a daytime-dry control. These two night and glare segments do not collapse the model. Both collapse 0 of 10 readouts (versus 8 of 10 under CARLA) and the monitor fires on 0% of their frames (versus 100% under CARLA), so the collapse did not reproduce on these two real low-light and glare sequences. Two non-collapsing clips do not establish how prevalent the mode is, and we make no claim about what is or is not inside openpilot's undisclosed training distribution. One caveat sharpens this without overturning it: the daytime-dry control intermittently enters a near-zero recurrent attractor that resembles the CARLA collapse, with the output heads suppressed in that regime and the monitor firing on 60.34% of analyzed frames, on clean correctly-warped input. The trigger is unexplained, and an initial steer-and-speed hypothesis was falsified because a night segment reaches a higher peak steer at the same speed without collapsing. A non-CARLA near-collapse therefore exists on real footage and the monitor fires on it, but its cause is open and the two night-and-glare segments did not induce the collapse.
 
 ---
 
@@ -662,7 +664,7 @@ The two explanations a reader reaches for first are that CARLA's low-level pixel
 
 **E9: low-level pixel statistics.** Holding CARLA scene content fixed, we push the 6-channel medmodel input onto the pooled real (Subaru+RAM) distribution three ways of increasing reach: a per-channel affine match of mean and standard deviation; a per-channel monotonic midpoint-quantile remap toward the full marginal distribution; and a Fourier-domain substitution replacing the central low-frequency amplitude band (beta=0.02) with the mean real amplitude while retaining CARLA phase. The interventions work as intended at the pixel level: the mean per-channel deviation from real falls from 46.3 on raw CARLA to 0.08, 0.04 and 0.61 respectively.
 
-The result splits, and we report both thresholds so the split is not obscured by either one. Output activity partially recovers: the number of tracked readouts below the 1% collapse threshold falls from 8 of 10 on raw CARLA to 1, 2 and 3 of 10 under the moment, histogram and Fourier interventions. The recovery is partial rather than complete, and at the 10% threshold 7, 8 and 8 of 10 respectively remain below it, because most recovering readouts land between 1% and 10% of real activity rather than returning to parity (Table E9 gives all ten per-readout ratios for every condition). The recurrent-state freeze does not materially recover: hidden-state spread stays at 1.26e-5 to 1.35e-5 of the real spread across every intervention, in-sample centroid-direction classification holds at 87.9%, and exported uncertainty is not elevated past its real-driving p95 on any head except a single plan frame under moment matching (1 of 219 frames, 0.5%). None of the three tested transformations, applied individually, was therefore sufficient to lift the recurrent freeze, though they do partially restore output activity. This is a statement about these three statistic families only: cross-channel, spatial, temporal, phase, higher-order, and interaction effects were not tested. Figure E9 plots both thresholds and the spread.
+The result splits, and we report both thresholds so the split is not obscured by either one. Output activity partially recovers: the number of tracked readouts below the 1% collapse threshold falls from 8 of 10 on raw CARLA to 1, 2 and 3 of 10 under the moment, histogram and Fourier interventions. The recovery is partial rather than complete, and at the 10% threshold 7, 8 and 8 of 10 respectively remain below it, because most recovering readouts land between 1% and 10% of real activity rather than returning to parity (Table E9 gives all ten per-readout ratios for every condition). The recurrent-state freeze does not materially recover: hidden-state spread stays at 1.26e-5 to 1.35e-5 of the real spread across every intervention, in-sample centroid-direction classification holds at 87.9%, and exported uncertainty is not elevated past its pooled real p95 on any head except a single plan frame under moment matching (1 of 219 frames, 0.5%). None of the three tested transformations, applied individually, was therefore sufficient to lift the recurrent freeze, though they do partially restore output activity. This is a statement about these three statistic families only: cross-channel, spatial, temporal, phase, higher-order, and interaction effects were not tested. Figure E9 plots both thresholds and the spread.
 
 Table E9 gives every per-readout ratio so the split can be checked directly rather than through thresholded counts. It shows that the 8-to-1 figure under moment matching is carried largely by `accel_t0` reaching 0.1105, while `plan`, `lead`, `lane_lines` and `road_edges` recover only to roughly 0.026 to 0.045 and `desired_curv` stays at 0.0030. The recovery is real but modest, and no readout returns to parity.
 
@@ -700,9 +702,9 @@ can locate each claim precisely.
 
 | Bucket | Claims |
 |---|---|
-| **VERIFIED** (v0.9.7, CARLA, Subaru/RAM corpora) | E1: 8/10 tracked output readouts (7 heads plus 3 scalars derived from them) collapse to under 1% of real activity. E2: recurrent feature is OOD and reaches 87.9% in-sample centroid-direction classification accuracy against real (d'=2.19); held-out evidence is the LOCO analysis, not this figure. E3: exported predictive-uncertainty heads rise only 1.20-1.84x; 0/219 CARLA frames exceed real p95 -- the exported uncertainty channel is not a reliable OOD monitor for this collapse. E4: collapse arrives as a hard cliff on the Subaru source (transition width 0.015) and as a gradient on the RAM source (width 0.274). |
-| **REPLICATED on v0.9.6** | v0.9.6's exported uncertainty is likewise blind to the shift while its internal feature space remains highly discriminative (100% in-sample centroid-direction accuracy, d'=6.8). |
-| **CONTRADICTED / DIFFERS on v0.9.6** | The silent output freeze does not replicate: only 1/10 readouts collapses versus 8/10; the alpha-blend sweep shows chaotic amplification (peaks 14.6x real) rather than a cliff. The E6 monitor does not transfer (33% LOCO mean FPR vs 2.4% on v0.9.7). |
+| **VERIFIED** (v0.9.7, CARLA, Subaru/RAM corpora) | E1: 8/10 tracked output readouts (7 heads plus 3 scalars derived from them) collapse to under 1% of real activity. E2: recurrent feature is OOD and reaches 87.9% in-sample centroid-direction classification accuracy against real (d'=2.19); held-out evidence is the LOCO analysis, not this figure. E3: exported predictive-uncertainty heads rise 1.20-1.84x relative to both cars pooled; 0/219 CARLA frames exceed the p95 of Subaru and RAM pooled, while plan and lead exceed the Subaru's maximum on 219/219; no p95 limit from one car separated CARLA from the other car's real driving. E4: collapse arrives as a hard cliff on the Subaru source (transition width 0.015) and as a gradient on the RAM source (width 0.274). |
+| **REPLICATED IN PART on v0.9.6** | v0.9.6's plan and lead uncertainty also stay below the pooled p95 on 219/219 CARLA frames and above the Subaru's maximum on 219/219; curvature exceeds the pooled p95 on 30/219. Its internal feature space separates the two in-sample (100% centroid-direction accuracy, d'=6.8). |
+| **CONTRADICTED / DIFFERS on v0.9.6** | The output freeze does not replicate: only 1/10 readouts collapses versus 8/10; the alpha-blend sweep shows chaotic amplification (peaks 14.6x real) rather than a cliff. The E6 monitor does not transfer (33% LOCO mean FPR vs 2.4% on v0.9.7). |
 | **MONITOR-ONLY (E6)** | The rolling recurrent-spread detector catches the temporal-collapse mode with AUROC 0.996. At a sensitivity-matched cross-corpus operating point (95% TPR on the collapse set) it flags 0 of 1160 held-out real frames (0% LOCO FPR@95%TPR, approximately 94.8% realised detection) while every location baseline fails to transfer (KNN-50 60.8%, Mahalanobis 95.1%, Relative Mahalanobis 99.7%); under collapse-unaware percentile calibration it holds 2.41% cross-corpus LOCO FPR (N=4; the original N=2 subset gave an optimistic 1.03%). E7 shows it is a collapse detector, not a universal OOD detector: photometric corruptions evade it (mean AUROC 0.52-0.74 across corruption types). |
 | **DEPLOYMENT-UNSUPPORTED** | Scaling the clean-real calibration set from N=2 to N=4 raised the LOCO mean FPR from an optimistic 1.03% to 2.41% (segment-level bootstrap 95% CI [0%, 5.17%], 6.90% max). Fleet-scale FPR is still unproven and likely higher; N=4 is honest progress, not a production number. |
 | **CONFOUNDS EXCLUDED AS SUFFICIENT (E9, E9b)** | Matching CARLA's low-level pixel statistics to real (moment, marginal histogram, low-frequency Fourier amplitude) does not lift the recurrent freeze: spread stays 1.26-1.35e-5 of real and in-sample centroid-direction accuracy holds 87.9%, though output quiescence partly recovers (readouts below 1% fall 8/10 to 1-3/10). Substituting the zero-calibration warp on real footage does not collapse it (0/10 readouts below either threshold, spread 0.54x, though 89.4% in-sample centroid-direction accuracy), and CARLA still freezes under the identical warp. Neither low-level statistics nor the calibration warp is a sufficient explanation for the freeze. |
@@ -710,11 +712,10 @@ can locate each claim precisely.
 
 **Models tested: v0.9.7 and v0.9.6.** The headline collapse and the monitor are characterized on supercombo
 v0.9.7. We additionally ran the full teardown on the immediately preceding shipped version, v0.9.6 (Section
-5.8), and it does not behave the same: it is also out-of-distribution-blind but fails by chaotic output
-amplification rather than a freeze, and the v0.9.7 monitor does not transfer to it (33% leave-one-corpus-out
+5.8), and it does not behave the same: it also fails on the CARLA input, but by chaotic output amplification rather than a freeze, and the v0.9.7 monitor does not transfer to it (33% leave-one-corpus-out
 FPR). Adjacent shipped versions therefore fail out-of-distribution in qualitatively different ways, and
 neither the collapse signature nor the monitor is claimed to generalize across versions. No Tesla,
-Mobileye, Waymo, or research imitation-learning stack was tested; whether silent collapse is a property of
+Mobileye, Waymo, or research imitation-learning stack was tested; whether output collapse is a property of
 an architecture, a training recipe, or end-to-end driving models broadly remains the cross-architecture
 study this paper does not attempt.
 
@@ -730,9 +731,8 @@ corpus is needed before any single fleet-scale FPR can be quoted.
 monitor is collapse-specific and near chance on most real-frame corruptions, so it is not a universal OOD
 detector. It is demonstrated offline on logged, rendered, and corrupted frames only; no on-road, in-stack,
 or real-time deployment was run, and no causal link to field incidents was established. We did probe a real
-adverse-weather axis (Section 5.8): real night and headlight or tail-light glare at matched intrinsics do
-not induce the collapse, which places the silent-collapse mode predominantly in the synthetic sim-to-real
-gap rather than in real low-light. One real in-distribution daytime segment does intermittently enter a
+adverse-weather axis (Section 5.8): two real night segments with headlight or tail-light glare at matched
+intrinsics do not induce the collapse. Two clips do not show how common the mode is on real roads. One real in-distribution daytime segment does intermittently enter a
 near-zero recurrent attractor that the monitor fires on, but its trigger is unexplained, so a clean
 non-CARLA output collapse with a known cause, and real rain footage specifically, remain pending.
 
@@ -740,7 +740,7 @@ non-CARLA output collapse with a known cause, and real rain footage specifically
 variance, internal-feature spread, and exported uncertainty. We have no CARLA ground truth, no closed-loop
 driving performance, and no counterfactual establishing how much a correctly functioning model's outputs
 should vary on these scenes. We therefore do not show that the model would drive badly; we show that its
-outputs go nearly temporally constant while its exported uncertainty does not react.
+outputs go nearly temporally constant, and that its exported uncertainty gave no limit that flags this in both cars without also flagging real driving.
 
 **No output-activity baseline.** The competing monitor we did not build is the obvious one: an online
 output-activity or output-spread statistic. Our own retrospective activity metric separates the collapse
@@ -789,15 +789,16 @@ complete mechanistic account.
 
 A publicly released Level-2 driving model, openpilot v0.9.7 supercombo (a shipped release at the time of
 this study, since superseded), shown CARLA-rendered input, collapses to a
-plausible near-constant while its exported predictive-uncertainty heads do not rise: 8 of 10 tracked output readouts
-fall to under 1% of real activity, the recurrent state freezes to about 1e-5 of its real spread, and 0 of
-219 out-of-distribution frames exceeds the model's real-driving uncertainty p95. Calm-looking simulation
-outputs can therefore reflect near-constant outputs rather than scene response, and the exported
-uncertainty signals a safety case would trust are exactly the ones that stay flat. No simulation
+plausible near-constant: 8 of 10 tracked output readouts
+fall to under 1% of real activity and the recurrent state freezes to about 1e-5 of its real spread. Its exported
+uncertainty rises by 1.20x to 1.84x relative to the two real recordings pooled. That stays below the p95 of the two real recordings pooled on all 219 CARLA
+frames, and above the maximum of the Subaru recording on all 219 for plan and lead. Calm-looking simulation
+outputs can therefore reflect near-constant outputs rather than scene response, and whether the exported
+uncertainty shows it depends on the recording that sets the limit. No simulation
 pass/fail criterion was evaluated here.
-The model's internal recurrent state does carry an OOD signal (demonstrated in E6), but the exported
-uncertainty heads do not surface it: the precise failure is that the output-side uncertainty channel is
-not a reliable OOD monitor for this collapse, not that the model contains no detectable OOD information.
+The model's internal recurrent state carries an OOD signal as well (demonstrated in E6). The precise finding is
+that a limit on the exported uncertainty did not transfer between the two cars, not that the model or its
+uncertainty contains no OOD information.
 
 The internal signal is recoverable from the model's recurrent feature with a single
 second-order statistic, the rolling temporal spread of the 512-D state: one O(d) quantity per forward pass,
@@ -810,8 +811,7 @@ and fires about 0.23 blend-units before the output cliff on the Subaru source, w
 feature scores one would default to (Mahalanobis, relative Mahalanobis, KNN) each hit 100%
 leave-one-corpus-out FPR and fail to transfer across the real corpora.
 
-The exported uncertainty channels this model ships are insufficient on their own to catch this collapse,
-and a second-order recurrent-state monitor is a cheap complement. We do not claim that output-side
+A single p95 limit on the uncertainty channels this model exports did not catch this collapse for both cars without flagging real driving, and a second-order recurrent-state monitor is a cheap complement. We do not claim that output-side
 monitoring in general is insufficient: an online output-activity or output-spread monitor was not
 implemented or evaluated here and remains the most obvious competing baseline, one our own retrospective
 activity metric suggests could work. Its cost is negligible in the loop: a C++
@@ -819,9 +819,8 @@ implementation of the rolling-spread statistic matches the reference to within 1
 microseconds per frame on x86 (about 0.0008% of a 20 Hz control budget), with target embedded-platform
 timing left to future hardware validation. This is a collapse-specific, offline-only
 result: an ImageNet-C sweep shows the collapse does not reproduce under the 75 tested corruption cells, and that the monitor is collapse-specific.
-Two generalization probes bound rather than broaden it: a second shipped version (v0.9.6) is also
-out-of-distribution-blind but fails by chaotic amplification rather than a freeze and the monitor does not
-transfer to it, and a real night-and-glare axis does not induce the collapse. Generalization to other
+Two generalization probes bound rather than broaden it: a second shipped version (v0.9.6) also fails on the CARLA input, but by chaotic amplification rather than a freeze, and the monitor does not
+transfer to it, and two real night-and-glare recordings do not induce the collapse. Generalization to other
 architectures, a clean real-world collapse, and on-vehicle deployment are the next studies, not this one's
 claims.
 
@@ -873,13 +872,29 @@ committed and the larger collection caches regenerate via the documented `--coll
 
 ---
 
+## 10. Revision Note, 23 December 2026
+
+Earlier versions of this report called the collapse silent and said that the exported uncertainty does not respond.
+That was stronger than the data. The count behind it, 0 of 219 CARLA frames above the real-driving 95th percentile,
+holds for the Subaru and RAM recordings pooled. Against the Subaru recording alone, plan and lead uncertainty exceed
+that recording's maximum on all 219 frames. This revision reports both comparisons (Section 5.3), describes the
+uncertainty along the blend as it was measured (Section 5.4), does the same for v0.9.6 (Section 5.8), and limits the
+statements about real night and glare to the two recordings tested. No measurement, table value, or figure value has
+changed; the labels of Figures 1 and E3 have. The
+report was formerly titled "Silent Collapse: A Distribution-Shift Teardown of a Production Driving Model
+and a Zero-Retraining Recurrent-State Monitor". Citations of that title refer to this report, and the
+file name of the PDF is unchanged. The PDF first published on
+2 August 2026 predates the confound controls (Section 5.9) and other revisions of July 2026, which are included here.
+
+---
+
 ## Figure and Table Manifest
 
-- Figure 1 (hero.png): four-panel overview (output collapse E1, uncertainty silence E3, Subaru cliff E4,
+- Figure 1 (hero.png): four-panel overview (output collapse E1, uncertainty against the pooled p95 E3, Subaru cliff E4,
   monitor detection E6).
 - Figure E1 (e1_head_collapse.png): per-head CARLA-to-real activity ratio, 8 collapsed, 2 alive.
 - Figure E2 (e2_feature_ood.png): projected 512-D feature space, real clusters versus the CARLA freeze point.
-- Figure E3 (e3_confidence.png): uncertainty distributions, real versus CARLA, against the real p95.
+- Figure E3 (e3_confidence.png): output activity lost on CARLA and CARLA frames above the pooled real p95.
 - Figure E4 (e4_interpolation.png + e4_ram_interpolation.png): Subaru cliff and RAM gradient.
 - Figure E5a (e5_layer_localization.png): per-stage activity ratio, encoder at or above real.
 - Figure E5b (e5_submodule_localization.png): per-submodule cliff-alpha, summarizer and action block.

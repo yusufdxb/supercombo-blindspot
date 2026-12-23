@@ -29,3 +29,19 @@ Real: Subaru + RAM segments (320 frames captured, 100 warmup discarded; 319 stor
 | plan | 0.6% | 0.4103 | 0.5522 | 1.35x | 0% |
 | lead | 0.4% | 1.2832 | 1.5412 | 1.20x | 0% |
 | desired_curv | 0.2% | 0.0833 | 0.1534 | 1.84x | 0% |
+
+## E3  by real reference
+
+The same CARLA frames against each real recording. Counts are of 219 frames. The last column is the other car's real frames above the same p95.
+
+| head | real reference | mean | p95 | max | CARLA mean | CARLA above p95 | CARLA above max | other car above p95 |
+|---|---|---|---|---|---|---|---|---|
+| plan | Subaru + RAM | 0.4103 | 0.6349 | 0.6699 | 0.5522 | 0 | 0 |  |
+| plan | Subaru | 0.3253 | 0.3675 | 0.3924 | 0.5522 | 219 | 219 | 218 |
+| plan | RAM | 0.4952 | 0.6469 | 0.6699 | 0.5522 | 0 | 0 | 0 |
+| lead | Subaru + RAM | 1.2832 | 2.4206 | 2.9874 | 1.5412 | 0 | 0 |  |
+| lead | Subaru | 0.8471 | 0.9393 | 1.1158 | 1.5412 | 219 | 219 | 219 |
+| lead | RAM | 1.7192 | 2.6549 | 2.9874 | 1.5412 | 0 | 0 | 0 |
+| desired_curv | Subaru + RAM | 0.0833 | 0.1840 | 0.2104 | 0.1534 | 0 | 0 |  |
+| desired_curv | Subaru | 0.0891 | 0.1896 | 0.2104 | 0.1534 | 0 | 0 | 2 |
+| desired_curv | RAM | 0.0775 | 0.1532 | 0.1922 | 0.1534 | 91 | 0 | 65 |
